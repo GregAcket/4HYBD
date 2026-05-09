@@ -1,0 +1,7 @@
+{
+  "name": "snapshoot",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}
