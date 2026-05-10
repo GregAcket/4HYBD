@@ -18,7 +18,4 @@ public class CreateUserDto
     [Required]
     [MaxLength(30)]
     public string Username { get; set; } = string.Empty;
-
-    /// <summary>Role: User | Admin. Defaults to User.</summary>
-    public string Role { get; set; } = "User";
 }

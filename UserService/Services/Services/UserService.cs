@@ -25,15 +25,11 @@ public class UserService(IUserRepository userRepository) : IUserService
         if (existing is not null)
             return (false, "A user with this email already exists.");
 
-        if (!Enum.TryParse<UserRole>(createUserDto.Role, ignoreCase: true, out var role))
-            role = UserRole.User;
-
         var user = new User
         {
             Uid = createUserDto.Uid,
             Email = createUserDto.Email,
             Username = createUserDto.Username,
-            Role = role,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -55,21 +51,6 @@ public class UserService(IUserRepository userRepository) : IUserService
         return (true, true);
     }
 
-    public async Task<bool> ChangeRoleAsync(Guid uid, string role)
-    {
-        if (!Enum.TryParse<UserRole>(role, ignoreCase: true, out var userRole))
-            return false;
-
-        var user = await userRepository.GetByUidAsync(uid);
-        if (user is null)
-            return false;
-
-        user.Role = userRole;
-        user.UpdatedAt = DateTime.UtcNow;
-        await userRepository.UpdateAsync(user);
-        return true;
-    }
-
     public async Task<bool> DeleteAsync(Guid uid)
     {
         var user = await userRepository.GetByUidAsync(uid);
@@ -86,7 +67,6 @@ public class UserService(IUserRepository userRepository) : IUserService
         Email = user.Email,
         Username = user.Username,
         AvatarUrl = user.AvatarUrl,
-        Role = user.Role.ToString(),
         CreatedAt = user.CreatedAt,
         UpdatedAt = user.UpdatedAt
     };

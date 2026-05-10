@@ -7,5 +7,4 @@ public static class Messages
     public const string CONFLICT = "A conflict occurred with the provided data.";
     public const string USER_NOT_FOUND = "User not found.";
     public const string USER_NOT_IDENTIFIED = "User not identified.";
-    public const string INVALID_ROLE = "The provided role is invalid.";
 }

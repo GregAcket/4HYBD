@@ -18,8 +18,6 @@ public class User
     [MaxLength(512)]
     public string? AvatarUrl { get; set; } = null;
 
-    public UserRole Role { get; set; } = UserRole.User;
-
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdatedAt { get; set; } = null;

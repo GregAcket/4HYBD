@@ -40,13 +40,11 @@ public class UsersController(
     }
 
     /// <summary>
-    /// Get all users (admin only)
+    /// Get all users
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(IEnumerable<UserDto>), 200)]
     [ProducesResponseType(401)]
-    [ProducesResponseType(403)]
     public async Task<IActionResult> GetAll()
     {
         var users = await userService.GetAllAsync();
@@ -54,27 +52,20 @@ public class UsersController(
     }
 
     /// <summary>
-    /// Get a user by UID (admin or own user)
+    /// Get a user by UID
     /// </summary>
     [HttpGet("{uid:guid}")]
     [ProducesResponseType(typeof(UserDto), 200)]
     [ProducesResponseType(401)]
-    [ProducesResponseType(403)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> GetByUid(Guid uid)
     {
-        var requestorUid = User.FindFirst("sub")?.Value;
-        var requestorRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-
-        if (requestorRole != "Admin" && requestorUid != uid.ToString())
-            return Forbid();
-
         var user = await userService.GetByUidAsync(uid);
         return user is null ? NotFound() : Ok(user);
     }
 
     /// <summary>
-    /// Update user profile fields (own user or admin)
+    /// Update user profile (own user only)
     /// </summary>
     [HttpPatch("{uid:guid}")]
     [ProducesResponseType(typeof(UserDto), 200)]
@@ -87,7 +78,6 @@ public class UsersController(
         try
         {
             var requestorUid = User.FindFirst("sub")?.Value;
-
             if (requestorUid != uid.ToString())
                 return Forbid();
 
@@ -106,51 +96,9 @@ public class UsersController(
     }
 
     /// <summary>
-    /// Change a user's role (admin only)
-    /// </summary>
-    [HttpPatch("{uid:guid}/role")]
-    [Authorize]
-    [ProducesResponseType(204)]
-    [ProducesResponseType(400)]
-    [ProducesResponseType(401)]
-    [ProducesResponseType(403)]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> ChangeRole(Guid uid, [FromBody] ChangeRoleDto dto)
-    {
-        try
-        {
-            var success = await userService.ChangeRoleAsync(uid, dto.Role);
-            if (!success)
-                return NotFound(Messages.USER_NOT_FOUND);
-
-            return NoContent();
-        }
-        catch (Exception e)
-        {
-            logger.LogError(e, Messages.ERROR, e.GetType().Name, e.Message);
-            return Problem(Messages.INTERNAL_ERROR);
-        }
-    }
-
-    /// <summary>
-    /// Get role for a user (internal use by AuthService)
-    /// </summary>
-    [HttpGet("{uid:guid}/role")]
-    [AllowAnonymous]
-    [ProducesResponseType(200)]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> GetRole(Guid uid)
-    {
-        var user = await userService.GetByUidAsync(uid);
-        if (user is null) return NotFound();
-        return Ok(new { role = user.Role });
-    }
-
-    /// <summary>
-    /// Delete a user (admin only)
+    /// Delete a user (own account only)
     /// </summary>
     [HttpDelete("{uid:guid}")]
-    [Authorize(Roles = "Admin")]
     [ProducesResponseType(204)]
     [ProducesResponseType(401)]
     [ProducesResponseType(403)]
@@ -159,6 +107,10 @@ public class UsersController(
     {
         try
         {
+            var requestorUid = User.FindFirst("sub")?.Value;
+            if (requestorUid != uid.ToString())
+                return Forbid();
+
             var success = await userService.DeleteAsync(uid);
             return success ? NoContent() : NotFound();
         }

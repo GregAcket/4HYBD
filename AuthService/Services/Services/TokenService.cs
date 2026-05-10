@@ -11,10 +11,8 @@ namespace Services.Services;
 
 public class TokenService(IRefreshTokenSessionRepository sessionRepository) : ITokenService
 {
-
-    public Task<string> GenerateToken(Guid userUid, UserRole role, string? stripeCustomerId = null)
+    public Task<string> GenerateToken(Guid userUid)
     {
-
         var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY")
             ?? throw new InvalidOperationException("JWT_KEY environment variable is not set.");
         var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")
@@ -24,27 +22,20 @@ public class TokenService(IRefreshTokenSessionRepository sessionRepository) : IT
         var jwtExpiredSeconds = Environment.GetEnvironmentVariable("JWT_EXPIRESECONDS")
             ?? throw new InvalidOperationException("JWT_EXPIRESECONDS environment variable is not set.");
 
-        var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtKey)
-        );
-
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var claims = new List<Claim>
+        var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
             new Claim(JwtRegisteredClaimNames.Sub, userUid.ToString()),
-            new Claim(ClaimTypes.Role, role.ToString())
         };
-
-        if (!string.IsNullOrEmpty(stripeCustomerId))
-            claims.Add(new Claim("stripe_customer_id", stripeCustomerId));
 
         var token = new JwtSecurityToken(
             issuer: jwtIssuer,
             audience: jwtAudience,
-            claims: claims.ToArray(),
+            claims: claims,
             expires: DateTime.UtcNow.AddSeconds(Convert.ToDouble(jwtExpiredSeconds)),
             signingCredentials: signingCredentials
         );
@@ -70,13 +61,11 @@ public class TokenService(IRefreshTokenSessionRepository sessionRepository) : IT
 
     public async Task<RefreshTokenSession> CreateRefreshTokenSessionAsync(Guid userUid, string? deviceInfo = null, string? ipAddress = null)
     {
-        var refreshToken = GenerateRefreshToken();
-
         var session = new RefreshTokenSession
         {
             SessionUid = Guid.NewGuid(),
             UserUid = userUid,
-            RefreshToken = refreshToken,
+            RefreshToken = GenerateRefreshToken(),
             DeviceInfo = deviceInfo,
             IpAddress = ipAddress,
             CreatedAt = DateTime.UtcNow,
@@ -106,13 +95,8 @@ public class TokenService(IRefreshTokenSessionRepository sessionRepository) : IT
     }
 
     public async Task UpdateSessionAsync(RefreshTokenSession session)
-    {
-        await sessionRepository.UpdateAsync(session);
-    }
+        => await sessionRepository.UpdateAsync(session);
 
     public async Task RevokeAllSessionsAsync(Guid userUid)
-    {
-        await sessionRepository.RevokeAllUserSessionsAsync(userUid);
-    }
-
+        => await sessionRepository.RevokeAllUserSessionsAsync(userUid);
 }
