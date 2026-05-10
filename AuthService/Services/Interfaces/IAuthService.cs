@@ -5,7 +5,5 @@ namespace Services.Interfaces;
 public interface IAuthService
 {
     Task<RegisterResultDto> RegisterAsync(string email, string password, string username);
-    Task<TokenResponseDto> LoginAsync(string email, string password, string? deviceInfo = null, string? ipAddress = null);
-    Task<TokenResponseDto> RefreshTokenAsync(Guid sessionUid, string? ipAddress = null);
-    Task LogoutAsync(Guid sessionUid);
+    Task<TokenResponseDto> LoginAsync(string email, string password);
 }

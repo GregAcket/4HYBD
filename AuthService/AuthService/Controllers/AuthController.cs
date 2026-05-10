@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Models.Const;
 using Models.DTOs.AuthDtos;
@@ -11,24 +9,22 @@ namespace _4CITE.Controllers
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class AuthController(
-    IAuthService authService,
-    ILogger<AuthController> logger
-    ) : ControllerBase
+        IAuthService authService,
+        ILogger<AuthController> logger) : ControllerBase
     {
-
         /// <summary>
         /// Register a new user
         /// </summary>
+        [HttpPost]
         [ProducesResponseType(201)]
         [ProducesResponseType(400)]
         [ProducesResponseType(409)]
         [ProducesResponseType(500)]
-        [HttpPost]
-        public async Task<IActionResult> Register([FromBody] RegisterDto authRequestDto)
+        public async Task<IActionResult> Register([FromBody] RegisterDto dto)
         {
             try
             {
-                var result = await authService.RegisterAsync(authRequestDto.Email, authRequestDto.Password, authRequestDto.Username);
+                var result = await authService.RegisterAsync(dto.Email, dto.Password, dto.Username);
 
                 if (!result.Success)
                     return BadRequest(new { result.Error });
@@ -50,73 +46,15 @@ namespace _4CITE.Controllers
         /// <summary>
         /// Login
         /// </summary>
-        [ProducesResponseType(200)]
-        [ProducesResponseType(400)]
+        [HttpPost]
+        [ProducesResponseType(typeof(TokenResponseDto), 200)]
         [ProducesResponseType(401)]
         [ProducesResponseType(500)]
-        [HttpPost]
-        public async Task<ActionResult> Login([FromBody] LoginDto loginDto)
+        public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
             try
             {
-                var result = await authService.LoginAsync(loginDto.Email, loginDto.Password);
-                return Ok(result);
-            }
-            catch (UnauthorizedAccessException e)
-            {
-                logger.LogWarning(e, Messages.ERROR, e.GetType().Name, e.Message);
-                return Unauthorized(e.Message);
-            }
-            catch (Exception e)
-            {
-                logger.LogError(e, Messages.ERROR, e.GetType().Name, e.Message);
-                return Problem(Messages.INTERNAL_ERROR);
-            }
-        }
-
-        /// <summary>
-        /// Logout and revoke session
-        /// </summary>
-        [Authorize]
-        [ProducesResponseType(200)]
-        [ProducesResponseType(400)]
-        [ProducesResponseType(401)]
-        [ProducesResponseType(500)]
-        [HttpPost]
-        public async Task<IActionResult> Logout([FromBody] RefreshTokenRequestDto refreshTokenRequestDto)
-        {
-            try
-            {
-                if (!Guid.TryParse(refreshTokenRequestDto.SessionUid, out var sessionUid))
-                    return BadRequest("Invalid session ID format");
-
-                await authService.LogoutAsync(sessionUid);
-                return Ok(new { message = "Logged out successfully" });
-            }
-            catch (Exception e)
-            {
-                logger.LogError(e, Messages.ERROR, e.GetType().Name, e.Message);
-                return Problem(Messages.INTERNAL_ERROR);
-            }
-        }
-
-        /// <summary>
-        /// Refresh access token using session ID
-        /// </summary>
-        [ProducesResponseType(200)]
-        [ProducesResponseType(401)]
-        [ProducesResponseType(500)]
-        [HttpPost]
-        [EnableRateLimiting("Refresh")]
-        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequestDto refreshTokenRequestDto)
-        {
-            try
-            {
-                if (!Guid.TryParse(refreshTokenRequestDto.SessionUid, out var sessionUid))
-                    return BadRequest("Invalid session UID format");
-
-                var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
-                var result = await authService.RefreshTokenAsync(sessionUid, ipAddress);
+                var result = await authService.LoginAsync(dto.Email, dto.Password);
                 return Ok(result);
             }
             catch (UnauthorizedAccessException e)

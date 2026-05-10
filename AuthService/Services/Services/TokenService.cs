@@ -1,15 +1,12 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using Models.Entities;
-using Repositories.Interfaces;
 using Services.Interfaces;
 
 namespace Services.Services;
 
-public class TokenService(IRefreshTokenSessionRepository sessionRepository) : ITokenService
+public class TokenService : ITokenService
 {
     public Task<string> GenerateToken(Guid userUid)
     {
@@ -42,61 +39,4 @@ public class TokenService(IRefreshTokenSessionRepository sessionRepository) : IT
 
         return Task.FromResult(new JwtSecurityTokenHandler().WriteToken(token));
     }
-
-    public string GenerateEmailToken()
-    {
-        return Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
-            .Replace("+", "-")
-            .Replace("/", "_")
-            .Replace("=", "");
-    }
-
-    public string GenerateRefreshToken()
-    {
-        var randomNumber = new byte[64];
-        using var rng = RandomNumberGenerator.Create();
-        rng.GetBytes(randomNumber);
-        return Convert.ToBase64String(randomNumber);
-    }
-
-    public async Task<RefreshTokenSession> CreateRefreshTokenSessionAsync(Guid userUid, string? deviceInfo = null, string? ipAddress = null)
-    {
-        var session = new RefreshTokenSession
-        {
-            SessionUid = Guid.NewGuid(),
-            UserUid = userUid,
-            RefreshToken = GenerateRefreshToken(),
-            DeviceInfo = deviceInfo,
-            IpAddress = ipAddress,
-            CreatedAt = DateTime.UtcNow,
-            LastUsedAt = DateTime.UtcNow,
-            ExpiresAt = DateTime.UtcNow.AddDays(1),
-            IsRevoked = false
-        };
-
-        await sessionRepository.AddAsync(session);
-        return session;
-    }
-
-    public async Task<RefreshTokenSession?> ValidateSessionAsync(Guid sessionUid)
-    {
-        var session = await sessionRepository.GetBySessionUidAsync(sessionUid);
-
-        if (session == null)
-            return null;
-
-        if (session.ExpiresAt <= DateTime.UtcNow || session.IsRevoked)
-        {
-            await sessionRepository.DeleteAsync(session);
-            return null;
-        }
-
-        return session;
-    }
-
-    public async Task UpdateSessionAsync(RefreshTokenSession session)
-        => await sessionRepository.UpdateAsync(session);
-
-    public async Task RevokeAllSessionsAsync(Guid userUid)
-        => await sessionRepository.RevokeAllUserSessionsAsync(userUid);
 }

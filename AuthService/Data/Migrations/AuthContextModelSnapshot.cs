@@ -22,44 +22,6 @@ namespace Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Models.Entities.RefreshTokenSession", b =>
-                {
-                    b.Property<Guid>("SessionUid")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DeviceInfo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("IpAddress")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsRevoked")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("LastUsedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RefreshToken")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("UserUid")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("SessionUid");
-
-                    b.HasIndex("UserUid");
-
-                    b.ToTable("RefreshTokenSessions");
-                });
-
             modelBuilder.Entity("Models.Entities.User", b =>
                 {
                     b.Property<Guid>("Uid")
@@ -85,15 +47,6 @@ namespace Data.Migrations
                     b.HasKey("Uid");
 
                     b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("Models.Entities.RefreshTokenSession", b =>
-                {
-                    b.HasOne("Models.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserUid")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

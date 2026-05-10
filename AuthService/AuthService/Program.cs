@@ -89,13 +89,6 @@ namespace AuthService
                     config.QueueLimit = 0;
                 });
 
-                options.AddFixedWindowLimiter("Refresh", config =>
-                {
-                    config.Window = TimeSpan.FromMinutes(1);
-                    config.PermitLimit = 20;
-                    config.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-                    config.QueueLimit = 0;
-                });
             });
 
             builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
@@ -181,7 +174,6 @@ namespace AuthService
         public static void AddRepositories(this WebApplicationBuilder builder)
         {
             builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<IRefreshTokenSessionRepository, RefreshTokenSessionRepository>();
         }
 
 
