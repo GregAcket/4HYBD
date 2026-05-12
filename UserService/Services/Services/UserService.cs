@@ -8,16 +8,10 @@ namespace Services.Services;
 public class UserService(IUserRepository userRepository) : IUserService
 {
     public async Task<UserDto?> GetByUidAsync(Guid uid)
-    {
-        var user = await userRepository.GetByUidAsync(uid);
-        return user is null ? null : MapToDto(user);
-    }
+        => await userRepository.GetByUidAsync(uid);
 
     public async Task<IEnumerable<UserDto>> GetAllAsync()
-    {
-        var users = await userRepository.GetAllAsync();
-        return users.Select(MapToDto);
-    }
+        => await userRepository.GetAllAsync();
 
     public async Task<(bool Success, string? Error)> CreateAsync(CreateUserDto createUserDto)
     {
@@ -37,37 +31,12 @@ public class UserService(IUserRepository userRepository) : IUserService
         return (true, null);
     }
 
-    public async Task<(bool Found, bool Success)> UpdateAsync(Guid uid, UpdateUserDto dto)
+    public async Task<(bool Found, bool Success)> UpdateAsync(Guid uid, UpdateUserDto updateUserDto)
     {
-        var user = await userRepository.GetByUidAsync(uid);
-        if (user is null)
-            return (false, false);
-
-        if (dto.Username is not null) user.Username = dto.Username;
-        if (dto.AvatarUrl is not null) user.AvatarUrl = dto.AvatarUrl;
-        user.UpdatedAt = DateTime.UtcNow;
-
-        await userRepository.UpdateAsync(user);
-        return (true, true);
+        var updated = await userRepository.UpdateAsync(uid, updateUserDto);
+        return updated ? (true, true) : (false, false);
     }
 
     public async Task<bool> DeleteAsync(Guid uid)
-    {
-        var user = await userRepository.GetByUidAsync(uid);
-        if (user is null)
-            return false;
-
-        await userRepository.DeleteAsync(user);
-        return true;
-    }
-
-    private static UserDto MapToDto(User user) => new()
-    {
-        Uid = user.Uid,
-        Email = user.Email,
-        Username = user.Username,
-        AvatarUrl = user.AvatarUrl,
-        CreatedAt = user.CreatedAt,
-        UpdatedAt = user.UpdatedAt
-    };
+        => await userRepository.DeleteAsync(uid);
 }
