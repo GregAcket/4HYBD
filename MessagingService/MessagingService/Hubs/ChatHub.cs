@@ -20,7 +20,6 @@ public class ChatHub(IMessageService messageService) : Hub
         var message = await messageService.SendAsync(senderUid, dto);
 
         await Clients.User(receiverUid).SendAsync("ReceiveMessage", message);
-        await Clients.Caller.SendAsync("ReceiveMessage", message);
     }
 
     public async Task MarkAsRead(string senderUid)

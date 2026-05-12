@@ -90,6 +90,7 @@ namespace MessagingService
                 {
                     options.RequireHttpsMetadata = false;
                     options.SaveToken = false;
+                    options.MapInboundClaims = false;
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
@@ -113,6 +114,16 @@ namespace MessagingService
                         }
                     };
                 });
+
+            // TODO: restreindre l'origine CORS à l'app Ionic une fois le front en place
+            builder.Services.AddCors(options =>
+            {
+                options.AddDefaultPolicy(policy =>
+                    policy.SetIsOriginAllowed(_ => true)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials());
+            });
 
             // SignalR — utilise le claim "sub" comme identifiant utilisateur
             builder.Services.AddSignalR();
@@ -176,6 +187,8 @@ namespace MessagingService
         {
             app.UseSwagger();
             app.UseSwaggerUI();
+
+            app.UseCors();
 
             app.UseAuthentication();
             app.UseAuthorization();

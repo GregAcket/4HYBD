@@ -65,6 +65,16 @@ namespace ApiGateway
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
+            // TODO: restreindre l'origine CORS à l'app Ionic une fois le front en place
+            builder.Services.AddCors(options =>
+            {
+                options.AddDefaultPolicy(policy =>
+                    policy.SetIsOriginAllowed(_ => true)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials());
+            });
+
             builder.Services.AddAuthorization();
 
             builder.Services.AddRateLimiter(options =>
@@ -117,6 +127,8 @@ namespace ApiGateway
         public static void ConfigureMiddleWares(this WebApplication app)
         {
             app.UseRateLimiter();
+
+            app.UseCors();
 
             app.UseAuthentication();
             app.UseAuthorization();

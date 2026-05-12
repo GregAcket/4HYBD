@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>SignalR Chat Test</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+  <style>
+    body { font-family: monospace; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    input, button, select { padding: 6px 10px; margin: 4px 0; }
+    input[type="text"] { width: 100%; box-sizing: border-box; }
+    select { width: 100%; box-sizing: border-box; }
+    #log { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; background: #f9f9f9; }
+    .recv { color: #0070f3; } .sent { color: #28a745; } .info { color: #888; } .err { color: red; }
+    label { display: block; margin-top: 8px; font-size: 0.85em; color: #555; }
+  </style>
+</head>
+<body>
+  <h2>SignalR Chat Test</h2>
+
+  <label>JWT Token</label>
+  <input id="token" type="text" placeholder="eyJ..." />
+
+  <div style="margin: 8px 0;">
+    <button onclick="connect()">Connecter</button>
+    <button onclick="disconnect()">Déconnecter</button>
+  </div>
+
+  <label>Destinataire</label>
+  <select id="receiverSelect" disabled>
+    <option value="">-- connectez-vous d'abord --</option>
+  </select>
+
+  <label>Message</label>
+  <input id="message" type="text" placeholder="Votre message..." />
+
+  <div style="margin: 8px 0;">
+    <button onclick="send()">Envoyer</button>
+  </div>
+
+  <div id="log"></div>
+
+  <script>
+    let connection = null;
+    let users = [];
+
+    function log(text, cls = 'info') {
+      const div = document.getElementById('log');
+      const line = document.createElement('div');
+      line.className = cls;
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      div.appendChild(line);
+      div.scrollTop = div.scrollHeight;
+    }
+
+    async function loadUsers(token) {
+      try {
+        const res = await fetch('http://localhost:8080/api/users', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        users = await res.json();
+
+        const select = document.getElementById('receiverSelect');
+        select.innerHTML = '<option value="">-- choisir un destinataire --</option>';
+        users.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.uid;
+          opt.textContent = u.username;
+          select.appendChild(opt);
+        });
+        select.disabled = false;
+      } catch (e) {
+        log(`Impossible de charger les utilisateurs : ${e}`, 'err');
+      }
+    }
+
+    function usernameOf(uid) {
+      const u = users.find(u => u.uid === uid);
+      return u ? u.username : uid;
+    }
+
+    function connect() {
+      const token = document.getElementById('token').value.trim();
+      if (!token) { log('Token manquant', 'err'); return; }
+
+      connection = new signalR.HubConnectionBuilder()
+        .withUrl('http://localhost:8080/hubs/chat', { accessTokenFactory: () => token })
+        .withAutomaticReconnect()
+        .configureLogging(signalR.LogLevel.Warning)
+        .build();
+
+      connection.on('ReceiveMessage', (msg) => {
+        const sender = usernameOf(msg.senderUid);
+        log(`← ${sender} : ${msg.content}`, 'recv');
+      });
+
+      connection.start()
+        .then(async () => {
+          log('Connecté ✓', 'info');
+          await loadUsers(token);
+        })
+        .catch(e => log(`Erreur connexion : ${e}`, 'err'));
+    }
+
+    function disconnect() {
+      if (connection) {
+        connection.stop().then(() => {
+          log('Déconnecté', 'info');
+          document.getElementById('receiverSelect').disabled = true;
+          document.getElementById('receiverSelect').innerHTML = '<option value="">-- connectez-vous d\'abord --</option>';
+        });
+      }
+    }
+
+    function send() {
+      if (!connection || connection.state !== signalR.HubConnectionState.Connected) {
+        log('Non connecté', 'err'); return;
+      }
+      const receiverUid = document.getElementById('receiverSelect').value;
+      const message = document.getElementById('message').value.trim();
+      if (!receiverUid) { log('Choisissez un destinataire', 'err'); return; }
+      if (!message) { log('Message vide', 'err'); return; }
+
+      const receiverName = usernameOf(receiverUid);
+      connection.invoke('SendMessage', receiverUid, message)
+        .then(() => log(`→ ${receiverName} : ${message}`, 'sent'))
+        .catch(e => log(`Erreur envoi : ${e}`, 'err'));
+
+      document.getElementById('message').value = '';
+    }
+  </script>
+</body>
+</html>
