@@ -4,7 +4,7 @@ namespace Services.Interfaces;
 
 public interface IMessageService
 {
-    Task<IEnumerable<MessageDto>> GetConversationAsync(Guid userA, Guid userB);
+    Task<IEnumerable<MessageDto>> GetConversationMessagesAsync(Guid conversationId, Guid userId);
     Task<MessageDto> SendAsync(Guid senderUid, SendMessageDto dto);
-    Task MarkAsReadAsync(Guid senderUid, Guid receiverUid);
+    Task<bool> MarkAsReadAsync(Guid messageId, Guid userId);
 }

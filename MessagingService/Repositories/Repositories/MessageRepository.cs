@@ -8,19 +8,20 @@ namespace Repositories.Repositories;
 
 public class MessageRepository(MessagingContext context) : IMessageRepository
 {
-    public async Task<IEnumerable<MessageDto>> GetConversationAsync(Guid userA, Guid userB)
+    public async Task<IEnumerable<MessageDto>> GetConversationMessagesAsync(Guid conversationId)
         => await context.Messages
-            .Where(m => (m.SenderUid == userA && m.ReceiverUid == userB) ||
-                        (m.SenderUid == userB && m.ReceiverUid == userA))
-            .OrderBy(m => m.SentAt)
+            .Where(m => m.ConversationId == conversationId)
+            .OrderBy(m => m.CreatedAt)
             .Select(m => new MessageDto
             {
-                Uid = m.Uid,
-                SenderUid = m.SenderUid,
-                ReceiverUid = m.ReceiverUid,
+                Id = m.Id,
+                ConversationId = m.ConversationId,
+                SenderId = m.SenderId,
+                Type = m.Type.ToString(),
                 Content = m.Content,
-                SentAt = m.SentAt,
-                IsRead = m.IsRead
+                MediaUrl = m.MediaUrl,
+                CreatedAt = m.CreatedAt,
+                ReadBy = m.ReadReceipts.Select(r => r.UserId).ToList()
             })
             .ToListAsync();
 
@@ -28,26 +29,39 @@ public class MessageRepository(MessagingContext context) : IMessageRepository
     {
         var message = new Message
         {
-            SenderUid = senderUid,
-            ReceiverUid = dto.ReceiverUid,
+            ConversationId = dto.ConversationId,
+            SenderId = senderUid,
+            Type = dto.Type,
             Content = dto.Content,
-            SentAt = DateTime.UtcNow
+            MediaUrl = dto.MediaUrl
         };
         context.Messages.Add(message);
         await context.SaveChangesAsync();
         return new MessageDto
         {
-            Uid = message.Uid,
-            SenderUid = message.SenderUid,
-            ReceiverUid = message.ReceiverUid,
+            Id = message.Id,
+            ConversationId = message.ConversationId,
+            SenderId = message.SenderId,
+            Type = message.Type.ToString(),
             Content = message.Content,
-            SentAt = message.SentAt,
-            IsRead = message.IsRead
+            MediaUrl = message.MediaUrl,
+            CreatedAt = message.CreatedAt,
+            ReadBy = []
         };
     }
 
-    public async Task MarkAsReadAsync(Guid senderUid, Guid receiverUid)
-        => await context.Messages
-            .Where(m => m.SenderUid == senderUid && m.ReceiverUid == receiverUid && !m.IsRead)
-            .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsRead, true));
+    public async Task<bool> MarkAsReadAsync(Guid messageId, Guid userId)
+    {
+        var alreadyRead = await context.MessageReadReceipts
+            .AnyAsync(r => r.MessageId == messageId && r.UserId == userId);
+        if (alreadyRead) return true;
+
+        context.MessageReadReceipts.Add(new MessageReadReceipt
+        {
+            MessageId = messageId,
+            UserId = userId
+        });
+        await context.SaveChangesAsync();
+        return true;
+    }
 }

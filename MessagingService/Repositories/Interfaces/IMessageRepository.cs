@@ -4,7 +4,7 @@ namespace Repositories.Interfaces;
 
 public interface IMessageRepository
 {
-    Task<IEnumerable<MessageDto>> GetConversationAsync(Guid userA, Guid userB);
+    Task<IEnumerable<MessageDto>> GetConversationMessagesAsync(Guid conversationId);
     Task<MessageDto> AddAsync(Guid senderUid, SendMessageDto dto);
-    Task MarkAsReadAsync(Guid senderUid, Guid receiverUid);
+    Task<bool> MarkAsReadAsync(Guid messageId, Guid userId);
 }

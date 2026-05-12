@@ -2,10 +2,12 @@ namespace Models.DTOs;
 
 public class MessageDto
 {
-    public Guid Uid { get; set; }
-    public Guid SenderUid { get; set; }
-    public Guid ReceiverUid { get; set; }
-    public string Content { get; set; } = string.Empty;
-    public DateTime SentAt { get; set; }
-    public bool IsRead { get; set; }
+    public Guid Id { get; set; }
+    public Guid ConversationId { get; set; }
+    public Guid SenderId { get; set; }
+    public string Type { get; set; } = string.Empty;
+    public string? Content { get; set; }
+    public string? MediaUrl { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public List<Guid> ReadBy { get; set; } = [];
 }

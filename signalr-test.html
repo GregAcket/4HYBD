@@ -5,127 +5,363 @@
   <title>SignalR Chat Test</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
   <style>
-    body { font-family: monospace; max-width: 700px; margin: 40px auto; padding: 0 20px; }
-    input, button, select { padding: 6px 10px; margin: 4px 0; }
-    input[type="text"] { width: 100%; box-sizing: border-box; }
-    select { width: 100%; box-sizing: border-box; }
-    #log { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; background: #f9f9f9; }
+    * { box-sizing: border-box; }
+    body { font-family: monospace; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    h3 { margin: 16px 0 6px; }
+    input, button, select { padding: 6px 10px; margin: 2px 0; }
+    input[type="text"] { width: 100%; }
+    select { width: 100%; }
+    button { cursor: pointer; }
+    .row { display: flex; gap: 6px; margin: 6px 0; align-items: center; }
+    .row input { flex: 1; }
+    #log { border: 1px solid #ccc; padding: 10px; height: 320px; overflow-y: auto; background: #f9f9f9; margin-top: 8px; }
     .recv { color: #0070f3; } .sent { color: #28a745; } .info { color: #888; } .err { color: red; }
-    label { display: block; margin-top: 8px; font-size: 0.85em; color: #555; }
+    label { display: block; font-size: 0.82em; color: #555; margin-top: 8px; }
+    hr { margin: 16px 0; border: none; border-top: 1px solid #ddd; }
+    .msg-media { display: block; max-width: 240px; max-height: 180px; margin-top: 4px; border-radius: 4px; }
+    video.msg-media { max-height: 160px; }
+    input[type="file"] { flex: 1; padding: 4px; }
   </style>
 </head>
 <body>
   <h2>SignalR Chat Test</h2>
 
+  <!-- Connexion -->
   <label>JWT Token</label>
   <input id="token" type="text" placeholder="eyJ..." />
-
-  <div style="margin: 8px 0;">
+  <div class="row" style="margin-top:6px">
     <button onclick="connect()">Connecter</button>
     <button onclick="disconnect()">Déconnecter</button>
   </div>
 
-  <label>Destinataire</label>
-  <select id="receiverSelect" disabled>
-    <option value="">-- connectez-vous d'abord --</option>
-  </select>
+  <hr>
 
-  <label>Message</label>
-  <input id="message" type="text" placeholder="Votre message..." />
-
-  <div style="margin: 8px 0;">
-    <button onclick="send()">Envoyer</button>
+  <!-- Contacts -->
+  <h3>Contacts</h3>
+  <div class="row">
+    <select id="allUsers"><option value="">-- utilisateur --</option></select>
+    <button onclick="addContact()">Demande</button>
+  </div>
+  <div class="row">
+    <select id="pendingContacts"><option value="">-- demandes reçues --</option></select>
+    <button onclick="acceptContact()">Accepter</button>
+    <button onclick="declineContact()">Refuser</button>
   </div>
 
+  <hr>
+
+  <!-- Conversations -->
+  <h3>Conversations</h3>
+  <div class="row">
+    <select id="contactsSelect"><option value="">-- contact --</option></select>
+    <button onclick="createDm()">Créer DM</button>
+  </div>
+  <div class="row">
+    <input id="groupName" type="text" placeholder="Nom du groupe" />
+    <button onclick="createGroup()">Créer groupe</button>
+  </div>
+  <label>Membres du groupe (Ctrl+clic pour plusieurs)</label>
+  <select id="groupMembers" multiple style="width:100%;height:80px"></select>
+  <label>Conversation active</label>
+  <select id="conversationsSelect" onchange="loadMessages()">
+    <option value="">-- choisir --</option>
+  </select>
+
+  <hr>
+
+  <!-- Messages -->
+  <h3>Messages</h3>
+  <div class="row">
+    <input id="message" type="text" placeholder="Votre message..." onkeydown="if(event.key==='Enter') send()" />
+    <button onclick="send()">Envoyer</button>
+  </div>
+  <div class="row">
+    <input id="mediaFile" type="file" accept="image/*,video/*" />
+    <button onclick="sendMedia()">Envoyer media</button>
+  </div>
   <div id="log"></div>
 
   <script>
+    const BASE = 'http://localhost:8080';
     let connection = null;
+    let token = '';
     let users = [];
+    let conversations = [];
+    let contacts = [];
 
-    function log(text, cls = 'info') {
+    function log(content, cls = 'info') {
       const div = document.getElementById('log');
       const line = document.createElement('div');
       line.className = cls;
-      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      const time = document.createTextNode(`[${new Date().toLocaleTimeString()}] `);
+      line.appendChild(time);
+      if (typeof content === 'string') {
+        line.appendChild(document.createTextNode(content));
+      } else {
+        line.appendChild(content);
+      }
       div.appendChild(line);
       div.scrollTop = div.scrollHeight;
     }
 
-    async function loadUsers(token) {
-      try {
-        const res = await fetch('http://localhost:8080/api/users', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        users = await res.json();
+    function logMessage(m, direction) {
+      const cls = direction === 'sent' ? 'sent' : 'recv';
+      const arrow = direction === 'sent' ? '→' : '←';
+      const sender = usernameOf(m.senderId);
+      const prefix = `${arrow} ${sender} : `;
 
-        const select = document.getElementById('receiverSelect');
-        select.innerHTML = '<option value="">-- choisir un destinataire --</option>';
-        users.forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u.uid;
-          opt.textContent = u.username;
-          select.appendChild(opt);
-        });
-        select.disabled = false;
-      } catch (e) {
-        log(`Impossible de charger les utilisateurs : ${e}`, 'err');
+      if ((m.type === 'Image' || m.type === 'Video') && m.mediaUrl) {
+        const wrap = document.createDocumentFragment();
+        wrap.appendChild(document.createTextNode(prefix));
+        if (m.type === 'Image') {
+          const img = document.createElement('img');
+          img.src = BASE + m.mediaUrl;
+          img.className = 'msg-media';
+          img.alt = 'image';
+          wrap.appendChild(img);
+        } else {
+          const video = document.createElement('video');
+          video.src = BASE + m.mediaUrl;
+          video.className = 'msg-media';
+          video.controls = true;
+          wrap.appendChild(video);
+        }
+        log(wrap, cls);
+      } else {
+        log(`${prefix}${m.content ?? ''}`, cls);
       }
     }
 
-    function usernameOf(uid) {
-      const u = users.find(u => u.uid === uid);
-      return u ? u.username : uid;
+    async function api(method, path, body) {
+      const res = await fetch(BASE + path, {
+        method,
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
     }
 
-    function connect() {
-      const token = document.getElementById('token').value.trim();
+    async function apiUpload(file) {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch(BASE + '/api/media', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+        body: form
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    function usernameOf(uid) {
+      const u = users.find(u => u.uid?.toLowerCase() === uid?.toLowerCase());
+      return u ? u.username : uid?.substring(0, 8) + '…';
+    }
+
+    function convLabel(conv) {
+      if (conv.name) return conv.name;
+      const others = conv.participantIds.filter(id => id !== currentUid());
+      return others.map(usernameOf).join(', ') || 'Moi';
+    }
+
+    function currentUid() {
+      try { return JSON.parse(atob(token.split('.')[1])).sub?.toLowerCase(); } catch { return ''; }
+    }
+
+    function isConnected() {
+      return connection?.state === signalR.HubConnectionState.Connected;
+    }
+
+    async function connect() {
+      token = document.getElementById('token').value.trim();
       if (!token) { log('Token manquant', 'err'); return; }
 
       connection = new signalR.HubConnectionBuilder()
-        .withUrl('http://localhost:8080/hubs/chat', { accessTokenFactory: () => token })
+        .withUrl(`${BASE}/hubs/chat`, { accessTokenFactory: () => token })
         .withAutomaticReconnect()
         .configureLogging(signalR.LogLevel.Warning)
         .build();
 
       connection.on('ReceiveMessage', (msg) => {
-        const sender = usernameOf(msg.senderUid);
-        log(`← ${sender} : ${msg.content}`, 'recv');
+        const me = currentUid();
+        const conv = conversations.find(c => c.id === msg.conversationId);
+        const activeId = document.getElementById('conversationsSelect').value;
+        if (msg.conversationId !== activeId) {
+          const convName = conv ? convLabel(conv) : msg.conversationId.substring(0, 8);
+          const preview = msg.type !== 'Text' ? `[${msg.type}]` : msg.content;
+          log(`← [${convName}] ${usernameOf(msg.senderId)} : ${preview}`, 'recv');
+        } else {
+          const direction = msg.senderId?.toLowerCase() === me ? 'sent' : 'recv';
+          logMessage(msg, direction);
+        }
       });
 
-      connection.start()
-        .then(async () => {
-          log('Connecté ✓', 'info');
-          await loadUsers(token);
-        })
-        .catch(e => log(`Erreur connexion : ${e}`, 'err'));
+      connection.on('ReceiveContactRequest', async (data) => {
+        log(`Demande de contact de ${usernameOf(data.senderId)}`);
+        await loadContacts();
+      });
+
+      connection.on('ContactRequestAccepted', async (data) => {
+        log(`${usernameOf(data.acceptedBy)} a accepté votre demande de contact`);
+        await loadContacts();
+      });
+
+      try {
+        await connection.start();
+        log('Connecté ✓');
+        await loadUsers();
+        await Promise.all([loadContacts(), loadConversations()]);
+      } catch (e) {
+        log(`Erreur connexion : ${e}`, 'err');
+      }
     }
 
     function disconnect() {
-      if (connection) {
-        connection.stop().then(() => {
-          log('Déconnecté', 'info');
-          document.getElementById('receiverSelect').disabled = true;
-          document.getElementById('receiverSelect').innerHTML = '<option value="">-- connectez-vous d\'abord --</option>';
-        });
-      }
+      connection?.stop().then(() => log('Déconnecté'));
     }
 
-    function send() {
-      if (!connection || connection.state !== signalR.HubConnectionState.Connected) {
-        log('Non connecté', 'err'); return;
-      }
-      const receiverUid = document.getElementById('receiverSelect').value;
-      const message = document.getElementById('message').value.trim();
-      if (!receiverUid) { log('Choisissez un destinataire', 'err'); return; }
-      if (!message) { log('Message vide', 'err'); return; }
+    async function loadUsers() {
+      users = await api('GET', '/api/users');
+      const sel = document.getElementById('allUsers');
+      sel.innerHTML = '<option value="">-- utilisateur --</option>';
+      const me = currentUid();
+      users.filter(u => u.uid?.toLowerCase() !== me).forEach(u => {
+        sel.innerHTML += `<option value="${u.uid}">${u.username}</option>`;
+      });
+    }
 
-      const receiverName = usernameOf(receiverUid);
-      connection.invoke('SendMessage', receiverUid, message)
-        .then(() => log(`→ ${receiverName} : ${message}`, 'sent'))
-        .catch(e => log(`Erreur envoi : ${e}`, 'err'));
+    async function loadContacts() {
+      contacts = await api('GET', '/api/contacts');
+      const me = currentUid();
 
-      document.getElementById('message').value = '';
+      const pending = contacts.filter(c => c.status === 'Pending' && c.contactId.toLowerCase() === me);
+      const sel = document.getElementById('pendingContacts');
+      sel.innerHTML = '<option value="">-- demandes reçues --</option>';
+      pending.forEach(c => {
+        sel.innerHTML += `<option value="${c.userId}">${usernameOf(c.userId)}</option>`;
+      });
+
+      const accepted = contacts.filter(c => c.status === 'Accepted');
+      const csel = document.getElementById('contactsSelect');
+      const gsel = document.getElementById('groupMembers');
+      csel.innerHTML = '<option value="">-- contact --</option>';
+      gsel.innerHTML = '';
+      accepted.forEach(c => {
+        const otherId = c.userId.toLowerCase() === me ? c.contactId : c.userId;
+        const label = usernameOf(otherId);
+        csel.innerHTML += `<option value="${otherId}">${label}</option>`;
+        gsel.innerHTML += `<option value="${otherId}">${label}</option>`;
+      });
+    }
+
+    async function loadConversations() {
+      conversations = await api('GET', '/api/conversations');
+      const sel = document.getElementById('conversationsSelect');
+      sel.innerHTML = '<option value="">-- choisir --</option>';
+      conversations.forEach(c => {
+        sel.innerHTML += `<option value="${c.id}">${convLabel(c)}</option>`;
+      });
+    }
+
+    async function addContact() {
+      const contactId = document.getElementById('allUsers').value;
+      if (!contactId) return;
+      try {
+        await api('POST', '/api/contacts', { contactId });
+        log(`Demande envoyée à ${usernameOf(contactId)}`);
+      } catch (e) { log(`Erreur : ${e}`, 'err'); }
+    }
+
+    async function acceptContact() {
+      const userId = document.getElementById('pendingContacts').value;
+      if (!userId) return;
+      try {
+        await api('PATCH', `/api/contacts/${userId}`, { status: 'Accepted' });
+        log(`Contact accepté : ${usernameOf(userId)}`);
+        await loadContacts();
+      } catch (e) { log(`Erreur : ${e}`, 'err'); }
+    }
+
+    async function declineContact() {
+      const userId = document.getElementById('pendingContacts').value;
+      if (!userId) return;
+      try {
+        await api('PATCH', `/api/contacts/${userId}`, { status: 'Declined' });
+        log(`Contact refusé : ${usernameOf(userId)}`);
+        await loadContacts();
+      } catch (e) { log(`Erreur : ${e}`, 'err'); }
+    }
+
+    async function createDm() {
+      const otherId = document.getElementById('contactsSelect').value;
+      if (!otherId) return;
+      try {
+        const conv = await api('POST', '/api/conversations', { participantIds: [otherId] });
+        log(`Conversation créée avec ${usernameOf(otherId)}`);
+        await connection?.invoke('JoinConversation', conv.id);
+        await loadConversations();
+        document.getElementById('conversationsSelect').value = conv.id;
+      } catch (e) { log(`Erreur : ${e}`, 'err'); }
+    }
+
+    async function createGroup() {
+      const name = document.getElementById('groupName').value.trim();
+      const selected = [...document.getElementById('groupMembers').options]
+        .filter(o => o.selected && o.value)
+        .map(o => o.value);
+      if (!name) { log('Nom du groupe requis', 'err'); return; }
+      if (!selected.length) { log('Sélectionnez au moins un membre', 'err'); return; }
+      try {
+        const conv = await api('POST', '/api/conversations', { name, participantIds: selected });
+        log(`Groupe "${name}" créé`);
+        await connection?.invoke('JoinConversation', conv.id);
+        await loadConversations();
+        document.getElementById('conversationsSelect').value = conv.id;
+      } catch (e) { log(`Erreur : ${e}`, 'err'); }
+    }
+
+    async function loadMessages() {
+      const conversationId = document.getElementById('conversationsSelect').value;
+      if (!conversationId) return;
+      try {
+        const messages = await api('GET', `/api/conversations/${conversationId}/messages`);
+        document.getElementById('log').innerHTML = '';
+        const me = currentUid();
+        messages.forEach(m => {
+          const direction = m.senderId?.toLowerCase() === me ? 'sent' : 'recv';
+          logMessage(m, direction);
+        });
+      } catch (e) { log(`Erreur chargement messages : ${e}`, 'err'); }
+    }
+
+    async function send() {
+      const conversationId = document.getElementById('conversationsSelect').value;
+      const content = document.getElementById('message').value.trim();
+      if (!conversationId) { log('Choisissez une conversation', 'err'); return; }
+      if (!content) return;
+      if (!isConnected()) { log('Non connecté', 'err'); return; }
+      try {
+        await connection.invoke('SendMessage', conversationId, content, null, null);
+        document.getElementById('message').value = '';
+      } catch (e) { log(`Erreur envoi : ${e}`, 'err'); }
+    }
+
+    async function sendMedia() {
+      const conversationId = document.getElementById('conversationsSelect').value;
+      const fileInput = document.getElementById('mediaFile');
+      const file = fileInput.files[0];
+      if (!conversationId) { log('Choisissez une conversation', 'err'); return; }
+      if (!file) { log('Sélectionnez un fichier', 'err'); return; }
+      if (!isConnected()) { log('Non connecté', 'err'); return; }
+      try {
+        log('Upload en cours...');
+        const { url } = await apiUpload(file);
+        const type = file.type.startsWith('video/') ? 'Video' : 'Image';
+        await connection.invoke('SendMessage', conversationId, null, type, url);
+        fileInput.value = '';
+      } catch (e) { log(`Erreur envoi media : ${e}`, 'err'); }
     }
   </script>
 </body>

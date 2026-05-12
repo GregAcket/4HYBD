@@ -9,6 +9,7 @@ using MessagingService.Hubs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Repositories.Interfaces;
@@ -64,7 +65,11 @@ namespace MessagingService
             builder.Services.AddAuthorization();
 
             builder.Services.AddControllers()
-                .AddJsonOptions(o => o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
+                .AddJsonOptions(o =>
+                {
+                    o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+                    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                });
 
             // EF DbContext
             var dbConnection = Environment.GetEnvironmentVariable("MESSAGING_DB")
@@ -148,7 +153,11 @@ namespace MessagingService
             });
 
             // DI
+            builder.Services.AddScoped<IContactRepository, ContactRepository>();
+            builder.Services.AddScoped<IConversationRepository, ConversationRepository>();
             builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+            builder.Services.AddScoped<IContactService, Services.Services.ContactService>();
+            builder.Services.AddScoped<IConversationService, Services.Services.ConversationService>();
             builder.Services.AddScoped<IMessageService, Services.Services.MessageService>();
         }
     }
@@ -189,6 +198,15 @@ namespace MessagingService
             app.UseSwaggerUI();
 
             app.UseCors();
+
+            // Fichiers media servis depuis le volume de stockage (/media/{userUid}/{fileName})
+            var storagePath = Environment.GetEnvironmentVariable("STORAGE_PATH") ?? "/storage";
+            Directory.CreateDirectory(storagePath);
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(storagePath),
+                RequestPath = "/media"
+            });
 
             app.UseAuthentication();
             app.UseAuthorization();

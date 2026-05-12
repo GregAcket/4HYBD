@@ -4,7 +4,7 @@ using Models.Const;
 using Models.DTOs.AuthDtos;
 using Services.Interfaces;
 
-namespace _4CITE.Controllers
+namespace AuthService.Controllers
 {
     [Route("api/[controller]/[action]")]
     [ApiController]

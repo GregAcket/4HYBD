@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Models.DTOs;
 using Services.Interfaces;
 
 namespace MessagingService.Controllers;
@@ -10,15 +9,14 @@ namespace MessagingService.Controllers;
 [Route("api/[controller]")]
 public class MessagesController(IMessageService messageService) : ControllerBase
 {
-    /// <summary>
-    /// Récupère l'historique de conversation avec un autre utilisateur
-    /// </summary>
-    [HttpGet("{otherUserUid:guid}")]
-    [ProducesResponseType(typeof(IEnumerable<MessageDto>), 200)]
-    public async Task<IActionResult> GetConversation(Guid otherUserUid)
+    private Guid CurrentUserUid => Guid.Parse(User.FindFirst("sub")!.Value);
+
+    /// <summary>Marque un message comme lu</summary>
+    [HttpPatch("{messageId:guid}/read")]
+    [ProducesResponseType(204)]
+    public async Task<IActionResult> MarkAsRead(Guid messageId)
     {
-        var currentUserUid = Guid.Parse(User.FindFirst("sub")!.Value);
-        var messages = await messageService.GetConversationAsync(currentUserUid, otherUserUid);
-        return Ok(messages);
+        await messageService.MarkAsReadAsync(messageId, CurrentUserUid);
+        return NoContent();
     }
 }
