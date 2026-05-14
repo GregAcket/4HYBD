@@ -19,6 +19,8 @@ namespace Data.Migrations
                     Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Pseudo = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
                     AvatarUrl = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true),
+                    Bio = table.Column<string>(type: "nvarchar(160)", maxLength: 160, nullable: true),
+                    Location = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },

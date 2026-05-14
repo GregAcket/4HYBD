@@ -15,4 +15,9 @@ export interface UserProfile {
   email: string
   pseudo: string
   avatarUrl?: string
+  bio?: string
+  location?: string
+  snapsCount?: number
+  friendsCount?: number
+  viewsCount?: number
 }

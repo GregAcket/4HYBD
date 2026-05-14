@@ -9,4 +9,10 @@ public class UpdateUserDto
 
     [MaxLength(512)]
     public string? AvatarUrl { get; set; } = null;
+
+    [MaxLength(160)]
+    public string? Bio { get; set; } = null;
+
+    [MaxLength(100)]
+    public string? Location { get; set; } = null;
 }
