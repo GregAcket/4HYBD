@@ -8,6 +8,7 @@ class StoryCreate(BaseModel):
     media_type: str = Field(pattern="^(image|video)$")
     caption: Optional[str] = None
     author_pseudo: Optional[str] = None
+    author_avatar_url: Optional[str] = None
     lat: float = Field(ge=-90, le=90)
     lng: float = Field(ge=-180, le=180)
 
@@ -16,6 +17,7 @@ class StoryOut(BaseModel):
     id: str
     author_id: str
     author_pseudo: Optional[str]
+    author_avatar_url: Optional[str]
     media_url: str
     media_type: str
     caption: Optional[str]
@@ -38,6 +40,7 @@ class FeedPage(BaseModel):
 class ContactStoryGroup(BaseModel):
     author_id: str
     author_pseudo: Optional[str]
+    author_avatar_url: Optional[str]
     stories: List[StoryOut]
 
 

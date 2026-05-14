@@ -50,6 +50,7 @@ class StoryService:
             id=str(uuid.uuid4()),
             author_id=author_id,
             author_pseudo=payload.author_pseudo,
+            author_avatar_url=payload.author_avatar_url,
             media_url=payload.media_url,
             media_type=payload.media_type,
             caption=payload.caption,
@@ -123,6 +124,7 @@ class StoryService:
                     ContactStoryGroup(
                         author_id=cid,
                         author_pseudo=stories[0].author_pseudo,
+                        author_avatar_url=stories[0].author_avatar_url,
                         stories=[
                             self._story_to_out(s) for s in stories
                         ],

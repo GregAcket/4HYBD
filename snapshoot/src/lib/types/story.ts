@@ -2,6 +2,7 @@ export interface Story {
   id: string
   author_id: string
   author_pseudo: string | null
+  author_avatar_url: string | null
   media_url: string
   media_type: 'image' | 'video'
   caption: string | null
@@ -19,6 +20,7 @@ export interface FeedPage {
 export interface ContactStoryGroup {
   author_id: string
   author_pseudo: string | null
+  author_avatar_url: string | null
   stories: Story[]
 }
 
@@ -31,6 +33,7 @@ export interface CreateStoryPayload {
   media_url: string
   media_type: 'image' | 'video'
   author_pseudo: string
+  author_avatar_url?: string | null
   caption?: string
   lat: number
   lng: number

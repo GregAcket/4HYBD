@@ -66,11 +66,16 @@
 }
 
 .snap-card__avatar {
-  width: 24px;
-  height: 24px;
+  width: 24px !important;
+  height: 24px !important;
+  flex-shrink: 0;
+}
+
+.snap-card__avatar-placeholder {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background: linear-gradient(135deg, #7c3aed, #a855f7);
-  flex-shrink: 0;
 }
 
 .snap-card__author-name {

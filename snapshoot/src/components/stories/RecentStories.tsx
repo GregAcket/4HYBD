@@ -1,4 +1,4 @@
-import { IonIcon, IonInfiniteScroll, IonInfiniteScrollContent, IonSkeletonText, IonText } from '@ionic/react'
+import { IonAvatar, IonIcon, IonInfiniteScroll, IonInfiniteScrollContent, IonSkeletonText, IonText } from '@ionic/react'
 import { locationOutline } from 'ionicons/icons'
 import useRecentStories from '@/hooks/story/useRecentStories'
 import type { Story } from '@/lib/types/story'
@@ -36,8 +36,12 @@ const StoryCard: React.FC<{ story: Story }> = ({ story }) => (
         <div className="snap-card__bottom">
           <div className="snap_card__bottom__section snap-card__bottom__section--left">
               <div style={{display:"flex", alignItems: "center", gap:"4px"}}>
-                {/* pseudo */}
-                <div className="snap-card__avatar" />
+                <IonAvatar className="snap-card__avatar">
+                  {story.author_avatar_url
+                    ? <img src={story.author_avatar_url} alt="" />
+                    : <div className="snap-card__avatar-placeholder" />
+                  }
+                </IonAvatar>
                 <IonText className="snap-card__author-name">
                   {story.author_pseudo ?? story.author_id.slice(0, 12)}
                 </IonText>

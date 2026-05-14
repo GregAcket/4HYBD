@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { use, useState } from 'react'
 import {
+  IonAvatar,
   IonModal,
   IonContent,
   IonHeader,
@@ -15,6 +16,7 @@ import useContactStories from '@/hooks/story/useContactStories'
 import useCreateStory from '@/hooks/story/useCreateStory'
 import type { ContactStoryGroup, CreateStoryPayload, Story } from '@/lib/types/story'
 import './ContactStories.css'
+import useCurrentUser from '@/hooks/user/useCurrentUser'
 
 // ------------------------------------------------------------------ //
 //  Story viewer modal                                                   //
@@ -31,9 +33,17 @@ const StoryViewer: React.FC<{
     <IonModal isOpen onDidDismiss={onClose} className="story-viewer-modal">
       <IonHeader>
         <IonToolbar style={{ '--background': '#000' }}>
-          <IonText slot="start" style={{ padding: '0 12px', color: '#fff', fontWeight: 600 }}>
-            {group.author_pseudo ?? group.author_id.slice(0, 8)}
-          </IonText>
+          <div slot="start" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px' }}>
+            <IonAvatar style={{ width: '28px', height: '28px' }}>
+              {group.author_avatar_url
+                ? <img src={group.author_avatar_url} alt="" />
+                : <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }} />
+              }
+            </IonAvatar>
+            <IonText style={{ color: '#fff', fontWeight: 600 }}>
+              {group.author_pseudo ?? group.author_id.slice(0, 8)}
+            </IonText>
+          </div>
           <IonButtons slot="end">
             <IonButton onClick={onClose}>
               <IonIcon icon={closeOutline} style={{ color: '#fff' }} />
@@ -120,17 +130,19 @@ const ContactStories: React.FC = () => {
   const { data, isLoading, isError } = useContactStories()
   const { mutate } = useCreateStory()
   const [selectedGroup, setSelectedGroup] = useState<ContactStoryGroup | null>(null)
+  const {data:userData}=useCurrentUser()
 
   const groups = data?.pages.flatMap((p) => p.authors) ?? []
 
   const handleAddStory = () => {
     const payload: CreateStoryPayload = {
-      media_url: 'https://images.unsplash.com/photo-1664130583851-0e583e69c292?q=80&w=679&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+      media_url: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?q=80&w=652&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
       media_type: 'image',
       caption: 'Vacances d\'été !',
       lat: 48.23,
       lng: -4.55,
-      author_pseudo: 'user3',
+      author_pseudo: userData?.pseudo ?? 'Unknown',
+      author_avatar_url: userData?.avatarUrl ?? "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=761&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     }
     mutate(payload)
   }
