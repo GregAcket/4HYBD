@@ -1,25 +1,55 @@
 import time
 import uuid
-from typing import List
+from typing import List, Set, Tuple
+
+import httpx
 
 from app.core.config import settings
 from app.core.exceptions import NotStoryAuthor, StoryNotFound
 from app.models.story import Story
 from app.repositories.story_repository import StoryRepository
-from app.schemas.story import StoryCreate
+from app.schemas.story import ContactStoryGroup, StoryCreate
 
 
 class StoryService:
-    """Business logic. Knows nothing about HTTP or Redis."""
-
     def __init__(self, repository: StoryRepository):
         self.repository = repository
+
+    # ------------------------------------------------------------------ #
+    #  Contacts helpers                                                    #
+    # ------------------------------------------------------------------ #
+
+    def _get_contact_ids(self, user_id: str) -> Set[str]:
+        url = settings.messaging_service_url.rstrip("/")
+        try:
+            resp = httpx.get(
+                f"{url}/api/contacts/internal",
+                params={"userId": user_id},
+                timeout=3,
+            )
+            if resp.status_code != 200:
+                return set()
+            contacts = resp.json()
+            ids: Set[str] = set()
+            for c in contacts:
+                if c.get("status") == "Accepted":
+                    uid = c.get("userId", "")
+                    cid = c.get("contactId", "")
+                    ids.add(cid if uid == user_id else uid)
+            return ids
+        except Exception:
+            return set()
+
+    # ------------------------------------------------------------------ #
+    #  CRUD                                                                #
+    # ------------------------------------------------------------------ #
 
     def create(self, author_id: str, payload: StoryCreate) -> Story:
         now = int(time.time())
         story = Story(
             id=str(uuid.uuid4()),
             author_id=author_id,
+            author_pseudo=payload.author_pseudo,
             media_url=payload.media_url,
             media_type=payload.media_type,
             caption=payload.caption,
@@ -34,7 +64,7 @@ class StoryService:
     def get(self, story_id: str) -> Story:
         story = self.repository.get(story_id)
         if story is None:
-            raise StoryNotFound(story_id)
+            raise StoryNotFound()
         return story
 
     def delete(self, story_id: str, requesting_user: str) -> None:
@@ -50,7 +80,6 @@ class StoryService:
         return self.repository.list_by_user(user_id)
 
     def mark_viewed(self, story_id: str, viewer_id: str) -> None:
-        # ensure story exists (and is not expired) before recording the view
         self.get(story_id)
         self.repository.add_viewer(story_id, viewer_id)
 
@@ -59,3 +88,52 @@ class StoryService:
         if story.author_id != requesting_user:
             raise NotStoryAuthor()
         return self.repository.list_viewers(story_id)
+
+    # ------------------------------------------------------------------ #
+    #  Feeds                                                               #
+    # ------------------------------------------------------------------ #
+
+    def get_feed(self, user_id: str, skip: int, limit: int) -> Tuple[List[Story], bool]:
+        """Flat list of contact stories sorted by date desc (current user excluded)."""
+        contact_ids = self._get_contact_ids(user_id)
+        all_stories, _ = self.repository.list_recent(0, 500)
+        filtered = sorted(
+            [s for s in all_stories if s.author_id in contact_ids],
+            key=lambda s: s.created_at,
+            reverse=True,
+        )
+        page = filtered[skip: skip + limit + 1]
+        has_more = len(page) > limit
+        return page[:limit], has_more
+
+    def get_contact_feed(
+        self, user_id: str, skip: int, limit: int
+    ) -> Tuple[List[ContactStoryGroup], bool]:
+        """One entry per contact who has active stories, sorted by most recent story."""
+        contact_ids = self._get_contact_ids(user_id)
+        groups: List[ContactStoryGroup] = []
+        for cid in contact_ids:
+            stories = sorted(
+                self.repository.list_by_user(cid),
+                key=lambda s: s.created_at,
+                reverse=True,
+            )
+            if stories:
+                groups.append(
+                    ContactStoryGroup(
+                        author_id=cid,
+                        author_pseudo=stories[0].author_pseudo,
+                        stories=[
+                            self._story_to_out(s) for s in stories
+                        ],
+                    )
+                )
+        groups.sort(key=lambda g: g.stories[0].created_at, reverse=True)
+        page = groups[skip: skip + limit + 1]
+        has_more = len(page) > limit
+        return page[:limit], has_more
+
+    @staticmethod
+    def _story_to_out(story: Story):
+        from app.schemas.story import StoryOut
+        return StoryOut(**story.to_dict())

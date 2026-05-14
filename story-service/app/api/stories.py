@@ -2,7 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.core.deps import get_current_user, get_story_service
 from app.core.exceptions import NotStoryAuthor, StoryNotFound
-from app.schemas.story import StoryCreate, StoryList, StoryOut, ViewerList
+from app.schemas.story import (
+    ContactFeedPage,
+    FeedPage,
+    StoryCreate,
+    StoryList,
+    StoryOut,
+    ViewerList,
+)
 from app.services.story_service import StoryService
 
 router = APIRouter(prefix="/api/stories", tags=["stories"])
@@ -11,6 +18,42 @@ router = APIRouter(prefix="/api/stories", tags=["stories"])
 def _to_out(story) -> StoryOut:
     return StoryOut(**story.to_dict())
 
+
+# ------------------------------------------------------------------ #
+#  Feeds (définis avant /{story_id} pour éviter les conflits de route)
+# ------------------------------------------------------------------ #
+
+@router.get("/feed", response_model=FeedPage)
+def get_feed(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=50),
+    user_id: str = Depends(get_current_user),
+    service: StoryService = Depends(get_story_service),
+):
+    stories, has_more = service.get_feed(user_id, skip, limit)
+    return FeedPage(
+        stories=[_to_out(s) for s in stories],
+        next_skip=skip + limit if has_more else None,
+    )
+
+
+@router.get("/feed/contacts", response_model=ContactFeedPage)
+def get_contact_feed(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=50),
+    user_id: str = Depends(get_current_user),
+    service: StoryService = Depends(get_story_service),
+):
+    groups, has_more = service.get_contact_feed(user_id, skip, limit)
+    return ContactFeedPage(
+        authors=groups,
+        next_skip=skip + limit if has_more else None,
+    )
+
+
+# ------------------------------------------------------------------ #
+#  CRUD                                                                #
+# ------------------------------------------------------------------ #
 
 @router.post("", response_model=StoryOut, status_code=status.HTTP_201_CREATED)
 def create_story(
