@@ -9,8 +9,8 @@ interface StoryAvatarProps {
 const StoryAvatar: React.FC<StoryAvatarProps> = ({ avatarUrl, className, style }) => (
   <IonAvatar className={className} style={style}>
     {avatarUrl
-      ? <img src={avatarUrl} alt="" />
-      : <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: 'linear-gradient(135deg, #7c3aed, #a855f7)' }} />
+      ? <img src={avatarUrl} alt="profile_picture" />
+      : <div style={{ width: '100%', height: '100%', borderRadius: '50%', background:'#c5c5c5' }} />
     }
   </IonAvatar>
 )
