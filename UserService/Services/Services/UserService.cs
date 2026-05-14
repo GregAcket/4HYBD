@@ -1,0 +1,42 @@
+using Models.DTOs;
+using Models.Entities;
+using Repositories.Interfaces;
+using Services.Interfaces;
+
+namespace Services.Services;
+
+public class UserService(IUserRepository userRepository) : IUserService
+{
+    public async Task<UserDto?> GetByUidAsync(Guid uid)
+        => await userRepository.GetByUidAsync(uid);
+
+    public async Task<IEnumerable<UserDto>> GetAllAsync()
+        => await userRepository.GetAllAsync();
+
+    public async Task<(bool Success, string? Error)> CreateAsync(CreateUserDto createUserDto)
+    {
+        var existing = await userRepository.GetByEmailAsync(createUserDto.Email);
+        if (existing is not null)
+            return (false, "A user with this email already exists.");
+
+        var user = new User
+        {
+            Uid = createUserDto.Uid,
+            Email = createUserDto.Email,
+            Username = createUserDto.Username,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await userRepository.AddAsync(user);
+        return (true, null);
+    }
+
+    public async Task<(bool Found, bool Success)> UpdateAsync(Guid uid, UpdateUserDto updateUserDto)
+    {
+        var updated = await userRepository.UpdateAsync(uid, updateUserDto);
+        return updated ? (true, true) : (false, false);
+    }
+
+    public async Task<bool> DeleteAsync(Guid uid)
+        => await userRepository.DeleteAsync(uid);
+}

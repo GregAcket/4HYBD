@@ -1,0 +1,96 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - gateway
+      - messaging-service
+    networks:
+      - snapshoot
+
+  gateway:
+    build: ./ApiGateway
+    env_file:
+      - .env
+    networks:
+      - snapshoot
+    depends_on:
+      - auth-service
+      - user-service
+      - messaging-service
+
+  auth-service:
+    build: ./AuthService
+    restart: always
+    ports:
+      - "5001:8080"
+    env_file:
+      - .env
+    networks:
+      - snapshoot
+    depends_on:
+      - sqlserver
+
+  user-service:
+    build: ./UserService
+    restart: always
+    ports:
+      - "5002:8080"
+    env_file:
+      - .env
+    networks:
+      - snapshoot
+    depends_on:
+      - sqlserver
+
+  messaging-service:
+    build: ./MessagingService
+    restart: always
+    ports:
+      - "5003:8080"
+    env_file:
+      - .env
+    volumes:
+      - snapshoot-storage:/storage
+    networks:
+      - snapshoot
+    depends_on:
+      - sqlserver
+      - rabbitmq
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: always
+    ports:
+      - "1435:1433"
+    env_file:
+      - .env
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${PASSWORD}
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - snapshoot
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "15672:15672"
+    env_file:
+      - .env
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - snapshoot
+
+volumes:
+  sqlserver-data:
+  rabbitmq-data:
+  snapshoot-storage:
+
+networks:
+  snapshoot:

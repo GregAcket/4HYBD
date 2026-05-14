@@ -1,0 +1,10 @@
+using Models.DTOs;
+
+namespace Repositories.Interfaces;
+
+public interface IMessageRepository
+{
+    Task<IEnumerable<MessageDto>> GetConversationMessagesAsync(Guid conversationId);
+    Task<MessageDto> AddAsync(Guid senderUid, SendMessageDto dto);
+    Task<bool> MarkAsReadAsync(Guid messageId, Guid userId);
+}
