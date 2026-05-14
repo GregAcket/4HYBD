@@ -6,6 +6,8 @@ public class UserDto
     public string Email { get; set; } = string.Empty;
     public string Pseudo { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; } = null;
+    public string? Bio { get; set; } = null;
+    public string? Location { get; set; } = null;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; } = null;
 }

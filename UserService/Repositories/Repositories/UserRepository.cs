@@ -16,6 +16,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 Email = u.Email,
                 Pseudo = u.Pseudo,
                 AvatarUrl = u.AvatarUrl,
+                Bio = u.Bio,
+                Location = u.Location,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -29,6 +31,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 Email = u.Email,
                 Pseudo = u.Pseudo,
                 AvatarUrl = u.AvatarUrl,
+                Bio = u.Bio,
+                Location = u.Location,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -42,6 +46,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 Email = u.Email,
                 Pseudo = u.Pseudo,
                 AvatarUrl = u.AvatarUrl,
+                Bio = u.Bio,
+                Location = u.Location,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -61,6 +67,8 @@ public class UserRepository(UserContext context) : IUserRepository
 
         if (dto.Pseudo is not null) user.Pseudo = dto.Pseudo;
         if (dto.AvatarUrl is not null) user.AvatarUrl = dto.AvatarUrl;
+        if (dto.Bio is not null) user.Bio = dto.Bio;
+        if (dto.Location is not null) user.Location = dto.Location;
         user.UpdatedAt = DateTime.UtcNow;
 
         await context.SaveChangesAsync();
