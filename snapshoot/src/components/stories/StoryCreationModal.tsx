@@ -139,7 +139,6 @@ const StoryCreationModal: React.FC = () => {
   const isOpen = useStoryCreationStore((s) => s.isOpen)
   const capturedMedia = useStoryCreationStore((s) => s.capturedMedia)
   const close = useStoryCreationStore((s) => s.close)
-  const setMedia = useStoryCreationStore((s) => s.setMedia)
   const reset = useStoryCreationStore((s) => s.reset)
 
   const modal = useRef<HTMLIonModalElement>(null)

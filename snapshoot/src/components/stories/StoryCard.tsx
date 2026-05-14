@@ -3,7 +3,7 @@ import { locationOutline } from 'ionicons/icons'
 import type { Story } from '@/lib/types/story'
 import StoryAvatar from './StoryAvatar'
 
-export function timeAgo(ts: number): string {
+function timeAgo(ts: number): string {
   const diff = Math.floor((Date.now() / 1000) - ts)
   if (diff < 60) return `${diff}s ago`
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
@@ -11,7 +11,7 @@ export function timeAgo(ts: number): string {
   return `${Math.floor(diff / 86400)}d ago`
 }
 
-export function formatCoords(lat: number, lng: number): string {
+function formatCoords(lat: number, lng: number): string {
   const latDir = lat >= 0 ? 'N' : 'S'
   const lngDir = lng >= 0 ? 'E' : 'W'
   return `${Math.abs(lat).toFixed(2)}°${latDir} ${Math.abs(lng).toFixed(2)}°${lngDir}`
