@@ -42,7 +42,7 @@ const useLoginForm = () => {
     const response = await AuthService.login(form)
     if (response === LOGIN_SUCCESS_MESSAGE) {
       setForm(DEFAULT_VALUE)
-      history.replace('/tabs/messages')
+      history.replace('/tabs/home')
     } else {
       setSubmitError(response?.title)
     }
