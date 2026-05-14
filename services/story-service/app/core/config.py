@@ -1,0 +1,10 @@
+import os
+
+
+class Settings:
+    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379")
+    story_ttl_seconds: int = int(os.getenv("STORY_TTL_SECONDS", 24 * 60 * 60))
+    default_radius_km: float = float(os.getenv("DEFAULT_RADIUS_KM", 5))
+
+
+settings = Settings()

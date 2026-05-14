@@ -1,0 +1,89 @@
+import json
+from typing import List, Optional
+
+import redis
+
+from app.core.config import settings
+from app.models.story import Story
+
+GEO_KEY = "stories:geo"
+
+
+def _story_key(story_id: str) -> str:
+    return f"story:{story_id}"
+
+
+def _user_timeline_key(user_id: str) -> str:
+    return f"stories:user:{user_id}"
+
+
+def _viewers_key(story_id: str) -> str:
+    return f"story:{story_id}:viewers"
+
+
+class StoryRepository:
+    def __init__(self, client: redis.Redis):
+        self.r = client
+        self.ttl = settings.story_ttl_seconds
+
+    def save(self, story: Story) -> None:
+        pipe = self.r.pipeline()
+        pipe.set(_story_key(story.id), json.dumps(story.to_dict()), ex=self.ttl)
+        pipe.geoadd(GEO_KEY, (story.lng, story.lat, story.id))
+        pipe.zadd(_user_timeline_key(story.author_id), {story.id: story.created_at})
+        pipe.expire(_user_timeline_key(story.author_id), self.ttl)
+        pipe.execute()
+
+    def get(self, story_id: str) -> Optional[Story]:
+        raw = self.r.get(_story_key(story_id))
+        if raw is None:
+            return None
+        return Story.from_dict(json.loads(raw))
+
+    def delete(self, story: Story) -> None:
+        pipe = self.r.pipeline()
+        pipe.delete(_story_key(story.id))
+        pipe.zrem(GEO_KEY, story.id)
+        pipe.zrem(_user_timeline_key(story.author_id), story.id)
+        pipe.delete(_viewers_key(story.id))
+        pipe.execute()
+
+    def search_nearby(self, lat: float, lng: float, radius_km: float) -> List[Story]:
+        ids = self.r.geosearch(
+            GEO_KEY,
+            longitude=lng,
+            latitude=lat,
+            radius=radius_km,
+            unit="km",
+            sort="ASC",
+        )
+
+        stories: List[Story] = []
+        stale: List[str] = []
+        for sid in ids:
+            raw = self.r.get(_story_key(sid))
+            if raw is None:
+                stale.append(sid)
+                continue
+            stories.append(Story.from_dict(json.loads(raw)))
+
+        if stale:
+            self.r.zrem(GEO_KEY, *stale)
+
+        return stories
+
+    def list_by_user(self, user_id: str) -> List[Story]:
+        ids = self.r.zrevrange(_user_timeline_key(user_id), 0, -1)
+        stories: List[Story] = []
+        for sid in ids:
+            raw = self.r.get(_story_key(sid))
+            if raw:
+                stories.append(Story.from_dict(json.loads(raw)))
+        return stories
+
+    def add_viewer(self, story_id: str, user_id: str) -> None:
+        self.r.sadd(_viewers_key(story_id), user_id)
+        self.r.expire(_viewers_key(story_id), self.ttl)
+
+    def list_viewers(self, story_id: str) -> List[str]:
+        return list(self.r.smembers(_viewers_key(story_id)))
