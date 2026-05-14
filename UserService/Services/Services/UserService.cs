@@ -23,7 +23,7 @@ public class UserService(IUserRepository userRepository) : IUserService
         {
             Uid = createUserDto.Uid,
             Email = createUserDto.Email,
-            Username = createUserDto.Username,
+            Pseudo = createUserDto.Pseudo,
             CreatedAt = DateTime.UtcNow
         };
 

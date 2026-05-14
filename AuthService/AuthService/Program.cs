@@ -104,6 +104,12 @@ namespace AuthService
                    sqlOptions => sqlOptions.MigrationsAssembly("Data"));
             });
 
+            builder.Services.AddCors(o =>
+            {
+                string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+                o.AddPolicy("MainPolicy", policy => { policy.WithOrigins(allowedOrigins).AllowAnyMethod().AllowAnyHeader(); });
+            });
+
             // JWT Bearer token authentication
             var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY")
                 ?? throw new InvalidOperationException("JWT_KEY environment variable is not set.");

@@ -17,5 +17,5 @@ public class CreateUserDto
 
     [Required]
     [MaxLength(30)]
-    public string Username { get; set; } = string.Empty;
+    public string Pseudo { get; set; } = string.Empty;
 }

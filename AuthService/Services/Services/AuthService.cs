@@ -16,7 +16,7 @@ public class AuthService(
 {
     private const string UserServiceClient = "user-service";
 
-    public async Task<RegisterResultDto> RegisterAsync(string email, string password, string username)
+    public async Task<RegisterResultDto> RegisterAsync(string email, string password, string pseudo)
     {
         var existingUser = await userRepository.GetByEmailAsync(email);
         if (existingUser != null)
@@ -38,7 +38,7 @@ public class AuthService(
         try
         {
             var client = httpClientFactory.CreateClient(UserServiceClient);
-            var payload = new { uid = newUser.Uid, email = newUser.Email, username };
+            var payload = new { uid = newUser.Uid, email = newUser.Email, pseudo };
             await client.PostAsJsonAsync("/api/users", payload);
         }
         catch (Exception ex)

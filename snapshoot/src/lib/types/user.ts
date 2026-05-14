@@ -1,0 +1,18 @@
+export type UserRegister = {
+  email: string
+  password: string
+  confirmPassword: string
+  pseudo: string
+}
+
+export type UserLogin = {
+  email: string
+  password: string
+}
+
+export interface UserProfile {
+  uid: string
+  email: string
+  pseudo: string
+  avatarUrl?: string
+}

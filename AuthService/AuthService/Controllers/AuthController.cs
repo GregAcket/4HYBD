@@ -24,7 +24,7 @@ namespace AuthService.Controllers
         {
             try
             {
-                var result = await authService.RegisterAsync(dto.Email, dto.Password, dto.Username);
+                var result = await authService.RegisterAsync(dto.Email, dto.Password, dto.Pseudo);
 
                 if (!result.Success)
                     return BadRequest(new { result.Error });

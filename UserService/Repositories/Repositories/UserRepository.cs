@@ -14,7 +14,7 @@ public class UserRepository(UserContext context) : IUserRepository
             {
                 Uid = u.Uid,
                 Email = u.Email,
-                Username = u.Username,
+                Pseudo = u.Pseudo,
                 AvatarUrl = u.AvatarUrl,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
@@ -27,7 +27,7 @@ public class UserRepository(UserContext context) : IUserRepository
             {
                 Uid = u.Uid,
                 Email = u.Email,
-                Username = u.Username,
+                Pseudo = u.Pseudo,
                 AvatarUrl = u.AvatarUrl,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
@@ -40,7 +40,7 @@ public class UserRepository(UserContext context) : IUserRepository
             {
                 Uid = u.Uid,
                 Email = u.Email,
-                Username = u.Username,
+                Pseudo = u.Pseudo,
                 AvatarUrl = u.AvatarUrl,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
@@ -59,7 +59,7 @@ public class UserRepository(UserContext context) : IUserRepository
         if (user is null)
             return false;
 
-        if (dto.Username is not null) user.Username = dto.Username;
+        if (dto.Pseudo is not null) user.Pseudo = dto.Pseudo;
         if (dto.AvatarUrl is not null) user.AvatarUrl = dto.AvatarUrl;
         user.UpdatedAt = DateTime.UtcNow;
 

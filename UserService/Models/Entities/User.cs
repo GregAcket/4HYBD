@@ -13,7 +13,7 @@ public class User
 
     [Required]
     [MaxLength(30)]
-    public string Username { get; set; } = string.Empty;
+    public string Pseudo { get; set; } = string.Empty;
 
     [MaxLength(512)]
     public string? AvatarUrl { get; set; } = null;
