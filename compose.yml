@@ -77,17 +77,6 @@ services:
     networks:
       - snapshoot
 
-  rabbitmq:
-    image: rabbitmq:3-management-alpine
-    ports:
-      - "15672:15672"
-    env_file:
-      - .env
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    networks:
-      - snapshoot
-
   redis:
     image: redis:7-alpine
     ports:
@@ -111,7 +100,6 @@ services:
 
 volumes:
   sqlserver-data:
-  rabbitmq-data:
   snapshoot-storage:
 
 networks:
