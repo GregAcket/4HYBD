@@ -2,7 +2,6 @@ import { Redirect, Route } from 'react-router-dom';
 import { IonApp, IonRouterOutlet, IonTabs, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import Home from './pages/Home';
-import Tab2 from './pages/Tab2';
 import Tab3 from './pages/Tab3';
 import TabMenu from './components/tab-menu/TabMenu';
 
@@ -26,6 +25,9 @@ import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import Messages from './pages/Messages';
+import Discover from './pages/Discover';
+import Profile from './pages/Profile';
 
 setupIonicReact();
 
@@ -35,10 +37,10 @@ const App: React.FC = () => (
       <IonTabs>
         <IonRouterOutlet>
           <Route exact path="/home"><Home /></Route>
-          <Route exact path="/messages"><Tab2 /></Route>
+          <Route exact path="/messages"><Messages /></Route>
           <Route exact path="/camera"><Tab3 /></Route>
-          <Route exact path="/discover"><Tab2 /></Route>
-          <Route exact path="/profile"><Tab3 /></Route>
+          <Route exact path="/discover"><Discover /></Route>
+          <Route exact path="/profile"><Profile /></Route>
           <Route exact path="/"><Redirect to="/home" /></Route>
         </IonRouterOutlet>
         <TabMenu />
