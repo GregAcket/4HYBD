@@ -60,7 +60,6 @@ services:
       - snapshoot
     depends_on:
       - sqlserver
-      - rabbitmq
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -80,7 +79,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-        - "6379:6379"
+      - "6379:6379"
     networks:
       - snapshoot
 
