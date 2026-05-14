@@ -1,0 +1,67 @@
+import { useState } from 'react'
+import {
+  IonModal,
+  IonContent,
+  IonHeader,
+  IonToolbar,
+  IonButtons,
+  IonButton,
+  IonIcon,
+  IonText,
+} from '@ionic/react'
+import { closeOutline } from 'ionicons/icons'
+import type { ContactStoryGroup } from '@/lib/types/story'
+import StoryAvatar from './StoryAvatar'
+
+const StoryViewer: React.FC<{
+  group: ContactStoryGroup
+  onClose: () => void
+}> = ({ group, onClose }) => {
+  const [current, setCurrent] = useState(0)
+  const story = group.stories[current]
+
+  return (
+    <IonModal isOpen onDidDismiss={onClose} className="story-viewer-modal">
+      <IonHeader>
+        <IonToolbar style={{ '--background': '#000' }}>
+          <div slot="start" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px' }}>
+            <StoryAvatar avatarUrl={group.author_avatar_url} style={{ width: '28px', height: '28px' }} />
+            <IonText style={{ color: '#fff', fontWeight: 600 }}>
+              {group.author_pseudo ?? group.author_id.slice(0, 8)}
+            </IonText>
+          </div>
+          <IonButtons slot="end">
+            <IonButton onClick={onClose}>
+              <IonIcon icon={closeOutline} style={{ color: '#fff' }} />
+            </IonButton>
+          </IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent style={{ '--background': '#000' }}>
+        <div className="story-viewer__dots">
+          {group.stories.map((_, i) => (
+            <div
+              key={i}
+              className={`story-viewer__dot${i === current ? ' story-viewer__dot--active' : ''}`}
+              onClick={() => setCurrent(i)}
+            />
+          ))}
+        </div>
+        <div className="story-viewer__media-wrapper">
+          {story.media_type === 'video' ? (
+            <video src={story.media_url} autoPlay muted playsInline className="story-viewer__media" />
+          ) : (
+            <img src={story.media_url} alt="" className="story-viewer__media" />
+          )}
+          {story.caption && <div className="story-viewer__caption">{story.caption}</div>}
+        </div>
+        <div className="story-viewer__nav">
+          <div className="story-viewer__nav-prev" onClick={() => setCurrent(Math.max(0, current - 1))} />
+          <div className="story-viewer__nav-next" onClick={() => setCurrent(Math.min(group.stories.length - 1, current + 1))} />
+        </div>
+      </IonContent>
+    </IonModal>
+  )
+}
+
+export default StoryViewer

@@ -18,8 +18,10 @@ const Home: React.FC = () => {
       subtitle="Stories of your friends"
       actions={<HomeActions />}
     >
-      <ContactStories />
-      <RecentStories />
+      <div style={{display:"flex", flexDirection:"column", gap:"32px"}}>
+        <ContactStories />
+        <RecentStories />
+      </div>
     </GeneralLayout>
   )
 }
