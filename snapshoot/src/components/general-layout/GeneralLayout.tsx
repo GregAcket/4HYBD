@@ -1,34 +1,37 @@
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';
+import { IonContent, IonHeader, IonPage, IonText, IonTitle, IonToolbar } from '@ionic/react';
+import './GeneralLayout.css';
 
+type GeneralLayoutProps = {
+    children: React.ReactNode;
+    title: string;
+    subtitle?: string;
+    actions?: React.ReactNode;
+};
 
-const GeneralLayout = ({ children, title, actions }: { children: React.ReactNode, title: string, actions?: React.ReactNode }) => {
+const GeneralLayout = ({ children, title, subtitle, actions }: GeneralLayoutProps) => {
+    return (
+        <IonPage className="page">
+            <IonHeader className="page-header" mode="ios">
+                <IonToolbar className="page-toolbar">
+                    <div className="page-header-row">
+                        <div className="page-header-text">
+                            <IonTitle className="page-title">{title}</IonTitle>
+                            {subtitle && (
+                                <IonText className="page-subtitle">
+                                    <p>{subtitle}</p>
+                                </IonText>
+                            )}
+                        </div>
+                        {actions && <div className="page-header-actions">{actions}</div>}
+                    </div>
+                </IonToolbar>
+            </IonHeader>
 
-    return(
-        <IonPage>
-            <GeneralLayout.Header title={title} actions={actions} />
-            <IonContent fullscreen>
-                <GeneralLayoutHeader title={title} isCondense />
-
-                {/* main content */}
+            <IonContent className="page-content" fullscreen>
                 {children}
-
             </IonContent>
         </IonPage>
-    )
-}
-
-const GeneralLayoutHeader = ({ title, isCondense=false, actions }: { title: string, isCondense?: boolean, actions?: React.ReactNode }) => {
-    return(
-        <IonHeader collapse={isCondense ? "condense" : undefined}>
-            <IonToolbar>
-                <IonTitle>{title}</IonTitle>
-                {actions && !isCondense && actions}
-            </IonToolbar>
-        </IonHeader>
-    )
-}
-GeneralLayout.Header = GeneralLayoutHeader;
+    );
+};
 
 export default GeneralLayout;
-
-
