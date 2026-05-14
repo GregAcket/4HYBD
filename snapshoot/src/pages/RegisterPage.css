@@ -1,5 +1,5 @@
 .register-content {
-  --background: var(--color-bg);
+  --background: var(--background);
 }
 
 .register-wrapper {
@@ -14,7 +14,7 @@
 .register-logo {
   width: 80px;
   height: 80px;
-  background: var(--color-primary);
+  background: #7C4DFF;
   border-radius: 28px;
   display: flex;
   align-items: center;
@@ -26,14 +26,14 @@
 .register-title {
   font-size: 28px;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--color-foreground);
   margin: 0 0 6px;
   letter-spacing: -0.5px;
 }
 
 .register-subtitle {
   font-size: 14px;
-  color: var(--color-text-muted);
+  color: var(--color-muted-foreground);
   margin: 0 0 40px;
 }
 
@@ -46,23 +46,29 @@
 
 .register-field {
   --background: var(--color-input);
-  --color: var(--color-text);
-  --placeholder-color: var(--color-text-muted);
+  --color: var(--color-foreground);
+  --placeholder-color: var(--color-muted-foreground);
   --border-color: var(--color-border);
   --border-radius: 14px;
   --padding-start: 16px;
   --padding-end: 16px;
   --padding-top: 16px;
   --padding-bottom: 16px;
-  --highlight-color-focused: var(--color-primary);
+  --highlight-color-focused: #7C4DFF;
   border: 1px solid var(--color-border);
   border-radius: 14px;
   font-size: 15px;
 }
 
+.register-field-error {
+  color: var(--color-destructive-foreground);
+  font-size: 12px;
+  margin: -8px 4px 0;
+}
+
 .register-btn {
-  --background: var(--color-primary);
-  --background-activated: var(--color-primary-hover);
+  --background: #7C4DFF;
+  --background-activated: #6A3DE8;
   --border-radius: 14px;
   --color: #fff;
   height: 52px;
@@ -72,37 +78,15 @@
   letter-spacing: 0.3px;
 }
 
-.register-error {
-  color: var(--color-error);
-  font-size: 13px;
-  text-align: center;
-  min-height: 18px;
-}
-
 .register-login-link {
   margin-top: 28px;
   font-size: 14px;
-  color: var(--color-text-muted);
+  color: var(--color-muted-foreground);
   text-align: center;
 }
 
 .link-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-primary);
+  --color: #7C4DFF;
   font-weight: 600;
-  cursor: pointer;
   font-size: inherit;
-  font-family: inherit;
-}
-
-.toggle-pw {
-  background: none;
-  border: none;
-  padding: 0 4px;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
 }
