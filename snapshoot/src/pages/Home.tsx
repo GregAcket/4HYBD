@@ -1,16 +1,27 @@
-import ExploreContainer from '../components/ExploreContainer';
-import './Home.css';
-import GeneralLayout from '../components/general-layout/GeneralLayout';
+import { IonIcon } from '@ionic/react'
+import { searchOutline, notificationsOutline } from 'ionicons/icons'
+import GeneralLayout from '../components/general-layout/GeneralLayout'
+import ContactStories from '../components/stories/ContactStories'
+import RecentStories from '../components/stories/RecentStories'
 
-const Tab1: React.FC = () => {
+const HomeActions: React.FC = () => (
+  <>
+    <IonIcon icon={searchOutline} style={{ fontSize: '22px' }} />
+    <IonIcon icon={notificationsOutline} style={{ fontSize: '22px' }} />
+  </>
+)
+
+const Home: React.FC = () => {
   return (
-    <GeneralLayout 
+    <GeneralLayout
       title="Snapshoot"
-      subtitle='Stories of your friends'
+      subtitle="Stories of your friends"
+      actions={<HomeActions />}
     >
-        <ExploreContainer name="Content" />
+      <ContactStories />
+      <RecentStories />
     </GeneralLayout>
-  );
-};
+  )
+}
 
-export default Tab1;
+export default Home

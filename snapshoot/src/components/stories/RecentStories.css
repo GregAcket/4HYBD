@@ -1,0 +1,128 @@
+.recent-stories {
+  width: 100%;
+}
+
+.recent-stories__heading {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground, oklch(0.708 0 0));
+  margin-bottom: 12px;
+}
+
+.recent-stories__empty,
+.recent-stories__error {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+  font-size: 14px;
+}
+
+.snap-card {
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: var(--secondary, oklch(0.269 0 0));
+}
+
+.snap-card--skeleton {
+  height: 220px;
+}
+
+.snap-card__media-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.snap-card__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.snap-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0%,
+    transparent 30%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 12px;
+}
+
+.snap-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.snap-card__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  flex-shrink: 0;
+}
+
+.snap-card__author-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.snap-card__time {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.snap-card__bottom {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.snap_card__bottom__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.snap-card__bottom__section--left {
+  align-items: flex-start;
+}
+.snap-card__bottom__section--right {
+  align-items: flex-end;
+}
+
+.snap-card__caption {
+  font-size: 14px;
+  color: #fff;
+  font-weight: 500;
+}
+
+.snap-card__location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.snap-card__location-icon {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.snap-card__location-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}

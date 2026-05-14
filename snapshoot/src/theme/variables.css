@@ -4,7 +4,7 @@ http://ionicframework.com/docs/theming/ */
 :root {
   --font-size: 16px;
 
-  --background: oklch(0.145 0 0);
+  --background: #1A1A2E;
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.145 0 0);
   --card-foreground: oklch(0.985 0 0);
@@ -30,7 +30,7 @@ http://ionicframework.com/docs/theming/ */
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-4: #7C3AED;
   --chart-5: oklch(0.645 0.246 16.439);
   --radius: 0.625rem;
   --sidebar: oklch(0.205 0 0);

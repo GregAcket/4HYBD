@@ -64,7 +64,7 @@ const App: React.FC = () => {
 
           {/* Default redirect */}
           <Route exact path="/">
-            <Redirect to={isAuthenticated ? '/tabs/messages' : '/login'} />
+            <Redirect to={isAuthenticated ? '/tabs/home' : '/login'} />
           </Route>
         </IonRouterOutlet>
       </IonReactRouter>
