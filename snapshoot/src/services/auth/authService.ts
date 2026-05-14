@@ -12,7 +12,7 @@ class AuthService {
       const res = await axiosInstance.post('/api/auth/register', {
         email: payload.email,
         password: payload.password,
-        username: payload.pseudo,
+        pseudo: payload.pseudo,
       })
       if (res.status === 201) {
         await this.login({ email: payload.email, password: payload.password })
