@@ -5,7 +5,7 @@ from app.core.exceptions import NotStoryAuthor, StoryNotFound
 from app.schemas.story import StoryCreate, StoryList, StoryOut, ViewerList
 from app.services.story_service import StoryService
 
-router = APIRouter(prefix="/stories", tags=["stories"])
+router = APIRouter(prefix="/api/stories", tags=["stories"])
 
 
 def _to_out(story) -> StoryOut:

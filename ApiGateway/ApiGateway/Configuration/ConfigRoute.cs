@@ -12,6 +12,7 @@ public static class ConfigRoute
         new() { Path = "/api/messages",      TargetUrl = Env(MessagingServiceUrlKey),   RequiresAuth = true  },
         new() { Path = "/api/contacts",      TargetUrl = Env(MessagingServiceUrlKey),   RequiresAuth = true  },
         new() { Path = "/api/conversations", TargetUrl = Env(MessagingServiceUrlKey),   RequiresAuth = true  },
+        new() { Path = "/api/stories",       TargetUrl = Env("STORY_SERVICE_URL"),      RequiresAuth = true  },
     ];
 
     private static string Env(string key) =>

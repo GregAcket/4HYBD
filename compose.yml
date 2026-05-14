@@ -21,6 +21,7 @@ services:
       - auth-service
       - user-service
       - messaging-service
+      - story-service
 
   auth-service:
     build: ./AuthService
@@ -86,6 +87,27 @@ services:
       - rabbitmq-data:/var/lib/rabbitmq
     networks:
       - snapshoot
+
+  redis:
+    image: redis:7-alpine
+    ports:
+        - "6379:6379"
+    networks:
+      - snapshoot
+
+  story-service:
+    build: ./story-service
+    restart: always
+    ports:
+      - "5004:8000"
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379
+    networks:
+      - snapshoot
+    depends_on:
+      - redis
 
 volumes:
   sqlserver-data:
