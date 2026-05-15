@@ -1,0 +1,126 @@
+.discover-action-button {
+  --background: rgba(255, 255, 255, 0.08);
+  --background-hover: rgba(255, 255, 255, 0.16);
+  --background-activated: rgba(255, 255, 255, 0.2);
+  --color: #ffffff;
+  --border-radius: 12px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --box-shadow: none;
+  height: 32px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.discover-action-button ion-icon {
+  margin-right: 4px;
+  font-size: 16px;
+}
+
+.discover {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+
+.discover__searchbar {
+  --background: rgba(255, 255, 255, 0.06);
+  --color: var(--color-foreground);
+  --placeholder-color: var(--color-muted-foreground);
+  --placeholder-opacity: 1;
+  --icon-color: var(--color-muted-foreground);
+  --border-radius: 14px;
+  --box-shadow: none;
+  padding: 0;
+}
+
+.discover__chips {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.discover__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.discover__chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.discover__chip--active {
+  background: var(--chart-4);
+  color: #fff;
+}
+
+.discover__section-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.discover__section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+
+.discover__section-count {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+}
+
+.discover__near-scroll {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.discover__near-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.discover__near-card {
+  flex-shrink: 0;
+  width: 160px;
+}
+
+.discover__near-card .snap-card {
+  margin-bottom: 0;
+}
+
+.discover__near-card .snap-card__media-wrapper {
+  aspect-ratio: 3 / 4;
+}
+
+.discover__empty,
+.discover__error {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+  font-size: 14px;
+}
