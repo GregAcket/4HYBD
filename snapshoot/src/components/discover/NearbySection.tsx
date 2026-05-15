@@ -1,0 +1,69 @@
+import { IonIcon, IonSkeletonText, IonText } from '@ionic/react'
+import { locationOutline } from 'ionicons/icons'
+import SmallStoryCard from '@/components/stories/SmallStoryCard'
+import type { Story } from '@/lib/types/story'
+import type { City } from '@/lib/constants/cities.constants'
+
+interface NearbySectionProps {
+  stories: Story[]
+  isLoading: boolean
+  isError: boolean
+  hasOrigin: boolean
+  selectedCity: City | null
+}
+
+const NearbySection: React.FC<NearbySectionProps> = ({
+  stories,
+  isLoading,
+  isError,
+  hasOrigin,
+  selectedCity,
+}) => (
+  <section>
+    <div className="discover__section-header">
+      <div className="discover__section-title">
+        <IonIcon icon={locationOutline} color="danger" />
+        <span>{selectedCity ? `Near ${selectedCity.name}` : 'Near You'}</span>
+      </div>
+      <span className="discover__section-count">
+        {stories.length} {stories.length > 1 ? 'stories' : 'story'}
+      </span>
+    </div>
+
+    {isError ? (
+      <div className="discover__error">
+        <IonText color="medium">Failed to load nearby stories</IonText>
+      </div>
+    ) : !hasOrigin ? (
+      <div className="discover__empty">
+        <IonText color="medium">Enable location or pick a city</IonText>
+      </div>
+    ) : (
+      <div className="discover__near-scroll">
+        {isLoading &&
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="discover__near-card">
+              <IonSkeletonText
+                animated
+                style={{ width: '100%', height: '210px', borderRadius: '16px' }}
+              />
+            </div>
+          ))}
+
+        {!isLoading && stories.length === 0 && (
+          <div className="discover__empty">
+            <IonText color="medium">No stories in this area</IonText>
+          </div>
+        )}
+
+        {stories.map((story) => (
+          <div key={story.id} className="discover__near-card">
+            <SmallStoryCard story={story} />
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+)
+
+export default NearbySection
