@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef, useState } from 'react'
 import {
   IonModal,
   IonHeader,
@@ -12,8 +12,10 @@ import {
   IonTextarea,
   IonSpinner,
   IonText,
+  IonAlert,
 } from '@ionic/react'
 import { cameraOutline, imagesOutline, arrowBackOutline } from 'ionicons/icons'
+import { Geolocation } from '@capacitor/geolocation'
 import useStoryCreationStore from '@/store/useStoryCreationStore'
 import useCamera from '@/hooks/useCamera'
 import useCurrentUser from '@/hooks/user/useCurrentUser'
@@ -21,14 +23,13 @@ import useCreateStory from '@/hooks/story/useCreateStory'
 import { uploadMedia } from '@/services/media/mediaService'
 import './StoryCreationModal.css'
 
-function getCurrentPosition(): Promise<{ lat: number; lng: number }> {
-  return new Promise((resolve, reject) =>
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      reject,
-      { timeout: 10_000 },
-    ),
-  )
+async function getCurrentPosition(): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const pos = await Geolocation.getCurrentPosition({ timeout: 10_000 })
+    return { lat: pos.coords.latitude, lng: pos.coords.longitude }
+  } catch {
+    return null
+  }
 }
 
 // ------------------------------------------------------------------ //
@@ -40,9 +41,7 @@ const SourceSelection: React.FC = () => {
   const setMedia = useStoryCreationStore((s) => s.setMedia)
   const setLocation = useStoryCreationStore((s) => s.setLocation)
 
-  useEffect(() => {
-    getCurrentPosition().then(setLocation).catch(() => {})
-  }, [setLocation])
+  const [showConsentAlert, setShowConsentAlert] = useState(true)
 
   const handleCapture = async (fn: () => Promise<Parameters<typeof setMedia>[0] | null>) => {
     const media = await fn()
@@ -50,25 +49,50 @@ const SourceSelection: React.FC = () => {
   }
 
   return (
-    <div className="story-creation__source">
-      <IonText className="story-creation__source-title">Nouvelle story</IonText>
-      <div className="story-creation__source-buttons">
-        <button
-          className="story-creation__source-btn"
-          onClick={() => handleCapture(takePhoto)}
-        >
-          <IonIcon icon={cameraOutline} />
-          <span>Caméra</span>
-        </button>
-        <button
-          className="story-creation__source-btn"
-          onClick={() => handleCapture(chooseFromGallery)}
-        >
-          <IonIcon icon={imagesOutline} />
-          <span>Galerie</span>
-        </button>
+    <>
+      <IonAlert
+        isOpen={showConsentAlert}
+        header="Utiliser votre position ?"
+        message="Snapshoot souhaite associer votre position à cette story pour afficher la ville. Votre localisation exacte n'est jamais partagée publiquement."
+        buttons={[
+          {
+            text: 'Refuser',
+            role: 'cancel',
+            handler: () => setShowConsentAlert(false),
+          },
+          {
+            text: 'Autoriser',
+            role: 'confirm',
+            handler: () => {
+              setShowConsentAlert(false)
+              getCurrentPosition().then((loc) => { if (loc) setLocation(loc) })
+            },
+          },
+        ]}
+      />
+
+      <div className="story-creation__source">
+        <IonText className="story-creation__source-title">Nouvelle story</IonText>
+        <div className="story-creation__source-buttons">
+          <IonButton
+            fill="clear"
+            className="story-creation__source-btn"
+            onClick={() => handleCapture(takePhoto)}
+          >
+            <IonIcon icon={cameraOutline} slot="start" />
+            Caméra
+          </IonButton>
+          <IonButton
+            fill="clear"
+            className="story-creation__source-btn"
+            onClick={() => handleCapture(chooseFromGallery)}
+          >
+            <IonIcon icon={imagesOutline} slot="start" />
+            Galerie
+          </IonButton>
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -145,7 +169,6 @@ const StoryCreationModal: React.FC = () => {
 
   const handleBack = () => {
     if (capturedMedia) {
-      // go back to source selection
       useStoryCreationStore.setState({ capturedMedia: null, caption: '' })
     } else {
       reset()
