@@ -10,7 +10,8 @@ from app.core.config import settings
 from app.core.exceptions import NotStoryAuthor, StoryNotFound
 from app.models.story import Story
 from app.repositories.story_repository import StoryRepository
-from app.schemas.story import ContactStoryGroup, StoryCreate
+from app.schemas.story import ContactStoryGroup, StoryCreate, StoryOut
+from app.services.user_lookup import user_lookup
 
 
 _geolocator = Nominatim(user_agent="story-service", timeout=3)
@@ -67,7 +68,6 @@ class StoryService:
             id=str(uuid.uuid4()),
             author_id=author_id,
             author_pseudo=payload.author_pseudo,
-            author_avatar_url=payload.author_avatar_url,
             media_url=payload.media_url,
             media_type=payload.media_type,
             caption=payload.caption,
@@ -147,15 +147,27 @@ class StoryService:
 
         counts = self.repository.count_viewers_bulk(all_ids)
 
+        author_ids = [cid for cid, _ in contact_stories]
+        profiles = user_lookup.get_many(author_ids)
+
         for cid, stories in contact_stories:
+            profile = profiles.get(cid) or {}
+            avatar_url = profile.get("avatar_url")
+            pseudo = profile.get("pseudo") or stories[0].author_pseudo
+            stories_out: List[StoryOut] = []
+            for s in stories:
+                s_out = self._story_to_out(s, counts.get(s.id, 0))
+                s_out.author_avatar_url = avatar_url
+                if pseudo:
+                    s_out.author_pseudo = pseudo
+                stories_out.append(s_out)
+
             groups.append(
                 ContactStoryGroup(
                     author_id=cid,
-                    author_pseudo=stories[0].author_pseudo,
-                    author_avatar_url=stories[0].author_avatar_url,
-                    stories=[
-                        self._story_to_out(s, counts.get(s.id, 0)) for s in stories
-                    ],
+                    author_pseudo=pseudo,
+                    author_avatar_url=avatar_url,
+                    stories=stories_out,
                 )
             )
         groups.sort(key=lambda g: g.stories[0].created_at, reverse=True)
@@ -164,6 +176,19 @@ class StoryService:
         return page[:limit], has_more
 
     @staticmethod
-    def _story_to_out(story: Story, view_count: int = 0):
-        from app.schemas.story import StoryOut
+    def _story_to_out(story: Story, view_count: int = 0) -> StoryOut:
+        # author_avatar_url n'est plus stocké — hydraté par l'appelant via user_lookup.
         return StoryOut(**story.to_dict(), view_count=view_count)
+
+    @staticmethod
+    def hydrate_avatars(stories: List[StoryOut]) -> List[StoryOut]:
+        """Remplit `author_avatar_url` sur une liste de StoryOut en interrogeant UserService."""
+        profiles = user_lookup.get_many(s.author_id for s in stories)
+        for s in stories:
+            profile = profiles.get(s.author_id)
+            if profile is not None:
+                s.author_avatar_url = profile.get("avatar_url")
+                # Le pseudo peut aussi avoir évolué — on rafraîchit s'il est connu côté UserService.
+                if profile.get("pseudo"):
+                    s.author_pseudo = profile["pseudo"]
+        return stories

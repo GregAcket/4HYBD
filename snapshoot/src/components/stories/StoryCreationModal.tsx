@@ -61,7 +61,6 @@ const PreviewScreen: React.FC = () => {
         lat: location?.lat ?? 0,
         lng: location?.lng ?? 0,
         author_pseudo: currentUser?.pseudo ?? 'Unknown',
-        author_avatar_url: currentUser?.avatarUrl,
       },
       { onSuccess: reset, onError: reset },
     )

@@ -1,6 +1,5 @@
 import { IonSkeletonText, IonText } from '@ionic/react'
 import type { ContactStoryGroup } from '@/lib/types/story'
-import useUserProfile from '@/hooks/user/useUserProfile'
 
 export const AddStoryBubble: React.FC<{ onAdd: () => void }> = ({ onAdd }) => (
   <button className="story-bubble-wrapper" onClick={onAdd} aria-label="Add story">
@@ -16,8 +15,7 @@ export const ContactBubble: React.FC<{
   onClick: () => void
 }> = ({ group, onClick }) => {
   const label = group.author_pseudo ?? group.author_id.slice(0, 8)
-  const { data: profile } = useUserProfile(group.author_id)
-  const avatarUrl = profile?.avatarUrl ?? group.author_avatar_url ?? null
+  const avatarUrl = group.author_avatar_url
 
   return (
     <button className="story-bubble-wrapper" onClick={onClick} aria-label={`Stories of ${label}`}>
