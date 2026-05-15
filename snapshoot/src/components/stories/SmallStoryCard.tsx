@@ -3,6 +3,7 @@ import { eyeOutline, locationOutline } from 'ionicons/icons'
 import type { Story } from '@/lib/types/story'
 import { timeAgo } from '@/lib/utils/timeAgo'
 import StoryAvatar from './StoryAvatar'
+import VideoThumbnail from './VideoThumbnail'
 import './SmallStoryCard.css'
 
 const SmallStoryCard: React.FC<{
@@ -13,13 +14,7 @@ const SmallStoryCard: React.FC<{
     <div className="small-card" onClick={onClick} role={onClick ? 'button' : undefined}>
       <div className="small-card__media-wrapper">
         {story.media_type === 'video' ? (
-          <video
-            src={story.media_url}
-            className="small-card__media"
-            muted
-            playsInline
-            preload="none"
-          />
+          <VideoThumbnail src={story.media_url} className="small-card__media" />
         ) : (
           <img src={story.media_url} alt="" className="small-card__media" loading="lazy" />
         )}
