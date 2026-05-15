@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import useRecentStories from '@/hooks/story/useRecentStories'
 import useNearbyStories from '@/hooks/story/useNearbyStories'
 import useGeolocation from '@/hooks/useGeolocation'
+import useCitySearch from '@/hooks/discover/useCitySearch'
 import ApiService from '@/services/api/ApiService'
-import { FRENCH_CITIES, NEARBY_RADIUS_KM, type City } from '@/lib/constants/cities.constants'
+import { NEARBY_RADIUS_KM, type City } from '@/lib/constants/cities.constants'
 
 const useDiscover = () => {
   const [query, setQuery] = useState('')
@@ -11,17 +12,13 @@ const useDiscover = () => {
 
   const { coords: userCoords, isLoading: isLocating } = useGeolocation()
 
-  const filteredCities = useMemo<City[]>(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return []
-    return FRENCH_CITIES.filter((c) => c.name.toLowerCase().includes(q))
-  }, [query])
+  const { data: searchResults = [], isFetching: isSearching } = useCitySearch(query)
 
   const nearbyOrigin =
     selectedCity ?? (userCoords ? { name: 'Near you', ...userCoords } : null)
 
   const subtitle = selectedCity
-    ? `${selectedCity.name}, France`
+    ? selectedCity.label
     : userCoords
       ? 'Stories near you'
       : isLocating
@@ -36,6 +33,7 @@ const useDiscover = () => {
     lat: nearbyOrigin?.lat,
     lng: nearbyOrigin?.lng,
     radiusKm: NEARBY_RADIUS_KM,
+    search: selectedCity?.label ?? null,
     enabled: !!nearbyOrigin,
   })
 
@@ -58,18 +56,14 @@ const useDiscover = () => {
     setQuery('')
   }
 
-  const toggleCity = (city: City) => {
-    setSelectedCity((current) => (current?.name === city.name ? null : city))
-    setQuery('')
-  }
-
   const clearCity = () => setSelectedCity(null)
 
   return {
     query,
     setQuery,
     selectedCity,
-    filteredCities,
+    searchResults,
+    isSearching,
     nearbyOrigin,
     subtitle,
     nearbyStories,
@@ -79,7 +73,6 @@ const useDiscover = () => {
     isAllLoading,
     isAllError,
     selectCity,
-    toggleCity,
     clearCity,
   }
 }

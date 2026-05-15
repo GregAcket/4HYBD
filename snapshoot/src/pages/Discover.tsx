@@ -10,7 +10,8 @@ const Discover: React.FC = () => {
     query,
     setQuery,
     selectedCity,
-    filteredCities,
+    searchResults,
+    isSearching,
     nearbyOrigin,
     subtitle,
     nearbyStories,
@@ -20,7 +21,6 @@ const Discover: React.FC = () => {
     isAllLoading,
     isAllError,
     selectCity,
-    toggleCity,
     clearCity,
   } = useDiscover()
 
@@ -29,11 +29,11 @@ const Discover: React.FC = () => {
       <div className="discover">
         <CitySearch
           query={query}
-          onQueryChange={setQuery}
-          filteredCities={filteredCities}
+          onSearch={setQuery}
+          results={searchResults}
+          isSearching={isSearching}
           selectedCity={selectedCity}
           onSelect={selectCity}
-          onToggle={toggleCity}
           onClear={clearCity}
         />
 

@@ -56,7 +56,7 @@ const NearbySection: React.FC<NearbySectionProps> = ({
 
         {!isLoading && stories.length === 0 && (
           <div className="discover__empty">
-            <IonText color="medium">No stories in this area</IonText>
+            <IonText color="medium">No stories found for this location</IonText>
           </div>
         )}
 

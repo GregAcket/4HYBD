@@ -11,12 +11,13 @@ interface Params {
   lat: number | null | undefined
   lng: number | null | undefined
   radiusKm?: number
+  search?: string | null
   enabled?: boolean
 }
 
-const useNearbyStories = ({ lat, lng, radiusKm = 30, enabled = true }: Params) => {
+const useNearbyStories = ({ lat, lng, radiusKm = 30, search = null, enabled = true }: Params) => {
   return useQuery({
-    queryKey: ['stories', 'nearby', lat, lng, radiusKm],
+    queryKey: ['stories', 'nearby', search, lat, lng, radiusKm],
     enabled: enabled && lat != null && lng != null,
     queryFn: async () => {
       const res = await axiosInstance.get<StoryList>('/api/stories/nearby', {

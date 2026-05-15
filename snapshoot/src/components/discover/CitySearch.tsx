@@ -1,69 +1,88 @@
-import { IonIcon, IonSearchbar } from '@ionic/react'
-import { locationOutline } from 'ionicons/icons'
-import { FRENCH_CITIES, type City } from '@/lib/constants/cities.constants'
+import { useState } from 'react'
+import { IonButton, IonIcon, IonSearchbar, IonSpinner } from '@ionic/react'
+import { locationOutline, searchOutline } from 'ionicons/icons'
+import type { City } from '@/lib/constants/cities.constants'
 
 interface CitySearchProps {
   query: string
-  onQueryChange: (value: string) => void
-  filteredCities: City[]
+  onSearch: (value: string) => void
+  results: City[]
+  isSearching: boolean
   selectedCity: City | null
   onSelect: (city: City) => void
-  onToggle: (city: City) => void
   onClear: () => void
 }
 
 const CitySearch: React.FC<CitySearchProps> = ({
   query,
-  onQueryChange,
-  filteredCities,
+  onSearch,
+  results,
+  isSearching,
   selectedCity,
   onSelect,
-  onToggle,
   onClear,
-}) => (
-  <>
-    <IonSearchbar
-      className="discover__searchbar"
-      mode="ios"
-      value={query}
-      placeholder="Search cities, people..."
-      onIonInput={(e) => onQueryChange(e.detail.value ?? '')}
-      debounce={150}
-    />
+}) => {
+  const [input, setInput] = useState(query)
+  const showSuggestions = query.trim().length >= 2
 
-    {filteredCities.length > 0 && (
-      <div className="discover__chips">
-        {filteredCities.map((city) => (
-          <button
-            key={city.name}
-            className="discover__chip"
-            onClick={() => onSelect(city)}
-          >
-            <IonIcon icon={locationOutline} style={{ marginRight: 4, verticalAlign: -2 }} />
-            {city.name}
-          </button>
-        ))}
+  const submit = () => onSearch(input)
+
+  return (
+    <>
+      <div className="discover__search-row">
+        <IonSearchbar
+          className="discover__searchbar"
+          mode="ios"
+          value={input}
+          placeholder="Search any city..."
+          onIonInput={(e) => setInput(e.detail.value ?? '')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') submit()
+          }}
+          debounce={0}
+        />
+        <IonButton onClick={submit} disabled={!input.trim()}>
+          <IonIcon icon={searchOutline} slot="icon-only" />
+        </IonButton>
       </div>
-    )}
 
-    <div className="discover__chips">
-      <button
-        className={`discover__chip ${!selectedCity ? 'discover__chip--active' : ''}`}
-        onClick={onClear}
-      >
-        All
-      </button>
-      {FRENCH_CITIES.map((city) => (
-        <button
-          key={city.name}
-          className={`discover__chip ${selectedCity?.name === city.name ? 'discover__chip--active' : ''}`}
-          onClick={() => onToggle(city)}
-        >
-          {city.name}
-        </button>
-      ))}
-    </div>
-  </>
-)
+      {showSuggestions && (
+        <div className="discover__suggestions">
+          {isSearching && (
+            <div className="discover__suggestion discover__suggestion--muted">
+              <IonSpinner name="dots" />
+            </div>
+          )}
+          {!isSearching && results.length === 0 && (
+            <div className="discover__suggestion discover__suggestion--muted">
+              No matches
+            </div>
+          )}
+          {results.map((city) => (
+            <button
+              key={`${city.label}-${city.lat}-${city.lng}`}
+              className="discover__suggestion"
+              onClick={() => onSelect(city)}
+            >
+              <IonIcon icon={locationOutline} />
+              <span>{city.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {selectedCity && !showSuggestions && (
+        <div className="discover__chips">
+          <button
+            className="discover__chip discover__chip--active"
+            onClick={onClear}
+          >
+            {selectedCity.label} ✕
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
 
 export default CitySearch
