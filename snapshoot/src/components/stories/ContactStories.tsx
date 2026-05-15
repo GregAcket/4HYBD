@@ -5,7 +5,6 @@ import useStoryCreationStore from '@/store/useStoryCreationStore'
 import type { ContactStoryGroup } from '@/lib/types/story'
 import { AddStoryBubble, ContactBubble, SkeletonBubble } from './StoryBubble'
 import StoryViewer from './StoryViewer'
-import StoryCreationModal from './StoryCreationModal'
 import './ContactStories.css'
 
 const ContactStories: React.FC = () => {
@@ -42,8 +41,6 @@ const ContactStories: React.FC = () => {
       {selectedGroup && (
         <StoryViewer group={selectedGroup} onClose={() => setSelectedGroup(null)} />
       )}
-
-      <StoryCreationModal />
     </>
   )
 }

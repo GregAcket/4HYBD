@@ -23,12 +23,14 @@ import useProfile from "@/hooks/profile/useProfile";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
 import ApiService from "@/services/api/ApiService";
+import useStoryCreationStore from "@/store/useStoryCreationStore";
 import "./Profile.css";
 import "./RegisterPage.css";
 
 const Profile: React.FC = () => {
   const history = useHistory();
   const { profile, loading } = useProfile();
+  const openCreation = useStoryCreationStore((s) => s.open);
   const [showDeleteStoriesAlert, setShowDeleteStoriesAlert] = useState(false);
   const [showDeleteAccountAlert, setShowDeleteAccountAlert] = useState(false);
   const [toast, setToast] = useState<{ message: string; color: string } | null>(
@@ -173,7 +175,7 @@ const Profile: React.FC = () => {
         <IonButton
           className="register-btn"
           size="small"
-          onClick={() => history.push("/tabs/camera")}
+          onClick={openCreation}
         >
           Take a snap
         </IonButton>
