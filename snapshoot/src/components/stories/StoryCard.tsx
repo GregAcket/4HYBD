@@ -32,12 +32,12 @@ export const StoryCard: React.FC<{ story: Story }> = ({ story }) => (
           </div>
           <div className="snap_card__bottom__section snap-card__bottom__section--right">
             <IonText className="snap-card__time">{timeAgo(story.created_at)}</IonText>
-            <div className="snap-card__location">
+            {story.location&&<div className="snap-card__location">
               <IonIcon icon={locationOutline} className="snap-card__location-icon" />
               <IonText className="snap-card__location-text">
                 {story.location}
               </IonText>
-            </div>
+            </div>}
           </div>
         </div>
       </div>
