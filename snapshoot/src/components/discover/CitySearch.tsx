@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { IonButton, IonIcon, IonSearchbar, IonSpinner } from '@ionic/react'
-import { locationOutline, searchOutline } from 'ionicons/icons'
+import { closeOutline, locationOutline, searchOutline } from 'ionicons/icons'
 import type { City } from '@/lib/constants/cities.constants'
 
 interface CitySearchProps {
@@ -41,7 +41,12 @@ const CitySearch: React.FC<CitySearchProps> = ({
           }}
           debounce={0}
         />
-        <IonButton onClick={submit} disabled={!input.trim()}>
+        <IonButton
+          className="discover__search-button"
+          onClick={submit}
+          disabled={!input.trim()}
+          shape="round"
+        >
           <IonIcon icon={searchOutline} slot="icon-only" />
         </IonButton>
       </div>
@@ -77,7 +82,7 @@ const CitySearch: React.FC<CitySearchProps> = ({
             className="discover__chip discover__chip--active"
             onClick={onClear}
           >
-            {selectedCity.label} ✕
+            {selectedCity.label} <IonIcon icon={closeOutline} />
           </button>
         </div>
       )}

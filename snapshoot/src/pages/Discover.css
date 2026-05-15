@@ -37,6 +37,25 @@
   flex: 1;
 }
 
+.discover__search-button {
+  --background: rgba(255, 255, 255, 0.12);
+  --background-hover: rgba(255, 255, 255, 0.2);
+  --background-activated: rgba(255, 255, 255, 0.24);
+  --color: #ffffff;
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.discover__search-button ion-icon {
+  font-size: 18px;
+  color: #ffffff;
+}
+
 .discover__searchbar {
   --background: rgba(255, 255, 255, 0.06);
   --color: var(--color-foreground);
