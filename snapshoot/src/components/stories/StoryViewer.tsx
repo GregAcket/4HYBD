@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   IonModal,
   IonContent,
@@ -12,6 +12,7 @@ import {
 import { closeOutline } from 'ionicons/icons'
 import type { ContactStoryGroup } from '@/lib/types/story'
 import StoryAvatar from './StoryAvatar'
+import useMarkStoryViewed from '@/hooks/story/useMarkStoryViewed'
 
 const StoryViewer: React.FC<{
   group: ContactStoryGroup
@@ -19,6 +20,14 @@ const StoryViewer: React.FC<{
 }> = ({ group, onClose }) => {
   const [current, setCurrent] = useState(0)
   const story = group.stories[current]
+  const { mutate: markViewed } = useMarkStoryViewed()
+  const viewedRef = useRef<Set<string>>(new Set())
+
+  useEffect(() => {
+    if (!story || viewedRef.current.has(story.id)) return
+    viewedRef.current.add(story.id)
+    markViewed(story.id)
+  }, [story, markViewed])
 
   return (
     <IonModal isOpen onDidDismiss={onClose} className="story-viewer-modal">

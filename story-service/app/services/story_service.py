@@ -120,6 +120,12 @@ class StoryService:
             raise NotStoryAuthor()
         return self.repository.list_viewers(story_id)
 
+    def count_views(self, story_id: str) -> int:
+        return self.repository.count_viewers(story_id)
+
+    def count_views_bulk(self, story_ids: List[str]) -> dict:
+        return self.repository.count_viewers_bulk(story_ids)
+
     # ------------------------------------------------------------------ #
     #  Feeds                                                               #
     # ------------------------------------------------------------------ #
@@ -143,6 +149,8 @@ class StoryService:
         """One entry per contact who has active stories, sorted by most recent story."""
         contact_ids = self._get_contact_ids(user_id)
         groups: List[ContactStoryGroup] = []
+        all_ids: List[str] = []
+        contact_stories: List[Tuple[str, List[Story]]] = []
         for cid in contact_ids:
             stories = sorted(
                 self.repository.list_by_user(cid),
@@ -150,22 +158,28 @@ class StoryService:
                 reverse=True,
             )
             if stories:
-                groups.append(
-                    ContactStoryGroup(
-                        author_id=cid,
-                        author_pseudo=stories[0].author_pseudo,
-                        author_avatar_url=stories[0].author_avatar_url,
-                        stories=[
-                            self._story_to_out(s) for s in stories
-                        ],
-                    )
+                contact_stories.append((cid, stories))
+                all_ids.extend(s.id for s in stories)
+
+        counts = self.repository.count_viewers_bulk(all_ids)
+
+        for cid, stories in contact_stories:
+            groups.append(
+                ContactStoryGroup(
+                    author_id=cid,
+                    author_pseudo=stories[0].author_pseudo,
+                    author_avatar_url=stories[0].author_avatar_url,
+                    stories=[
+                        self._story_to_out(s, counts.get(s.id, 0)) for s in stories
+                    ],
                 )
+            )
         groups.sort(key=lambda g: g.stories[0].created_at, reverse=True)
         page = groups[skip: skip + limit + 1]
         has_more = len(page) > limit
         return page[:limit], has_more
 
     @staticmethod
-    def _story_to_out(story: Story):
+    def _story_to_out(story: Story, view_count: int = 0):
         from app.schemas.story import StoryOut
-        return StoryOut(**story.to_dict())
+        return StoryOut(**story.to_dict(), view_count=view_count)

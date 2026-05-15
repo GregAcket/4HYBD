@@ -125,3 +125,15 @@ class StoryRepository:
 
     def list_viewers(self, story_id: str) -> List[str]:
         return list(self.r.smembers(_viewers_key(story_id)))
+
+    def count_viewers(self, story_id: str) -> int:
+        return int(self.r.scard(_viewers_key(story_id)))
+
+    def count_viewers_bulk(self, story_ids: List[str]) -> dict:
+        if not story_ids:
+            return {}
+        pipe = self.r.pipeline()
+        for sid in story_ids:
+            pipe.scard(_viewers_key(sid))
+        results = pipe.execute()
+        return {sid: int(n) for sid, n in zip(story_ids, results)}

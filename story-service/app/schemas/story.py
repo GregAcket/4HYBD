@@ -26,6 +26,7 @@ class StoryOut(BaseModel):
     location: Optional[str] = None
     created_at: int
     expires_at: int
+    view_count: int = 0
 
 
 class StoryList(BaseModel):

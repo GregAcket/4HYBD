@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import {
-  IonButton,
   IonIcon,
   IonSearchbar,
   IonSkeletonText,
@@ -9,6 +8,7 @@ import {
 import { mapOutline, locationOutline } from 'ionicons/icons'
 import GeneralLayout from '../components/general-layout/GeneralLayout'
 import { StoryCard, SkeletonCard } from '../components/stories/StoryCard'
+import SmallStoryCard from '../components/stories/SmallStoryCard'
 import useRecentStories from '@/hooks/story/useRecentStories'
 import useNearbyStories from '@/hooks/story/useNearbyStories'
 import useGeolocation from '@/hooks/useGeolocation'
@@ -16,12 +16,6 @@ import ApiService from '@/services/api/ApiService'
 import { FRENCH_CITIES, NEARBY_RADIUS_KM, type City } from '@/lib/constants/cities.constants'
 import './Discover.css'
 
-const DiscoverActions: React.FC = () => (
-  <IonButton className="discover-action-button" fill="clear">
-    <IonIcon icon={mapOutline} />
-    Map
-  </IonButton>
-)
 
 const Discover: React.FC = () => {
   const [query, setQuery] = useState('')
@@ -82,7 +76,7 @@ const Discover: React.FC = () => {
   }
 
   return (
-    <GeneralLayout title="Discover" subtitle={subtitle} actions={<DiscoverActions />}>
+    <GeneralLayout title="Discover" subtitle={subtitle} >
       <div className="discover">
         <IonSearchbar
           className="discover__searchbar"
@@ -165,7 +159,7 @@ const Discover: React.FC = () => {
 
               {nearbyStories.map((story) => (
                 <div key={story.id} className="discover__near-card">
-                  <StoryCard story={story} />
+                  <SmallStoryCard story={story} />
                 </div>
               ))}
             </div>
@@ -175,7 +169,7 @@ const Discover: React.FC = () => {
         <section>
           <div className="discover__section-header">
             <div className="discover__section-title">
-              <span>🌍</span>
+              <IonIcon icon={mapOutline} color="primary" />
               <span>All Stories</span>
             </div>
             <span className="discover__section-count">

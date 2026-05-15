@@ -11,6 +11,7 @@ export interface Story {
   location: string | null
   created_at: number
   expires_at: number
+  view_count: number
 }
 
 export interface FeedPage {

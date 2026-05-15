@@ -106,15 +106,7 @@
 
 .discover__near-card {
   flex-shrink: 0;
-  width: 160px;
-}
-
-.discover__near-card .snap-card {
-  margin-bottom: 0;
-}
-
-.discover__near-card .snap-card__media-wrapper {
-  aspect-ratio: 3 / 4;
+  width: 150px;
 }
 
 .discover__empty,

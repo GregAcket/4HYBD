@@ -15,8 +15,13 @@ from app.services.story_service import StoryService
 router = APIRouter(prefix="/api/stories", tags=["stories"])
 
 
-def _to_out(story) -> StoryOut:
-    return StoryOut(**story.to_dict())
+def _to_out(story, view_count: int = 0) -> StoryOut:
+    return StoryOut(**story.to_dict(), view_count=view_count)
+
+
+def _to_out_many(stories, service: "StoryService") -> list[StoryOut]:
+    counts = service.count_views_bulk([s.id for s in stories])
+    return [_to_out(s, counts.get(s.id, 0)) for s in stories]
 
 
 # ------------------------------------------------------------------ #
@@ -32,7 +37,7 @@ def get_feed(
 ):
     stories, has_more = service.get_feed(user_id, skip, limit)
     return FeedPage(
-        stories=[_to_out(s) for s in stories],
+        stories=_to_out_many(stories, service),
         next_skip=skip + limit if has_more else None,
     )
 
@@ -61,7 +66,7 @@ def create_story(
     user_id: str = Depends(get_current_user),
     service: StoryService = Depends(get_story_service),
 ):
-    return _to_out(service.create(user_id, payload))
+    return _to_out(service.create(user_id, payload), 0)
 
 
 @router.get("/nearby", response_model=StoryList)
@@ -73,7 +78,7 @@ def nearby_stories(
     service: StoryService = Depends(get_story_service),
 ):
     stories = service.search_nearby(lat, lng, radius_km)
-    return StoryList(count=len(stories), stories=[_to_out(s) for s in stories])
+    return StoryList(count=len(stories), stories=_to_out_many(stories, service))
 
 
 @router.get("/{story_id}", response_model=StoryOut)
@@ -83,7 +88,8 @@ def get_story(
     service: StoryService = Depends(get_story_service),
 ):
     try:
-        return _to_out(service.get(story_id))
+        story = service.get(story_id)
+        return _to_out(story, service.count_views(story_id))
     except StoryNotFound:
         raise HTTPException(status_code=404, detail="story not found or expired")
 
@@ -111,7 +117,8 @@ def list_viewers(
     except StoryNotFound:
         raise HTTPException(status_code=404, detail="story not found or expired")
     except NotStoryAuthor:
-        raise HTTPException(status_code=403, detail="only the author can see viewers")
+        count = service.count_views(story_id)
+        return ViewerList(count=count, viewers=[])
     return ViewerList(count=len(viewers), viewers=viewers)
 
 
