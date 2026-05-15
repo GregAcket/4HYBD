@@ -15,6 +15,7 @@ class Story:
     expires_at: int
     author_pseudo: Optional[str] = None
     author_avatar_url: Optional[str] = None
+    location: Optional[str] = None
 
     def to_dict(self) -> dict:
         return asdict(self)

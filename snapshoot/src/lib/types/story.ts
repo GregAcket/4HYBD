@@ -8,6 +8,7 @@ export interface Story {
   caption: string | null
   lat: number
   lng: number
+  location: string | null
   created_at: number
   expires_at: number
 }

@@ -23,6 +23,7 @@ class StoryOut(BaseModel):
     caption: Optional[str]
     lat: float
     lng: float
+    location: Optional[str] = None
     created_at: int
     expires_at: int
 

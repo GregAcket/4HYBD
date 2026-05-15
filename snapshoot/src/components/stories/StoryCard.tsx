@@ -11,12 +11,6 @@ function timeAgo(ts: number): string {
   return `${Math.floor(diff / 86400)}d ago`
 }
 
-function formatCoords(lat: number, lng: number): string {
-  const latDir = lat >= 0 ? 'N' : 'S'
-  const lngDir = lng >= 0 ? 'E' : 'W'
-  return `${Math.abs(lat).toFixed(2)}°${latDir} ${Math.abs(lng).toFixed(2)}°${lngDir}`
-}
-
 export const StoryCard: React.FC<{ story: Story }> = ({ story }) => (
   <div className="snap-card">
     <div className="snap-card__media-wrapper">
@@ -41,7 +35,7 @@ export const StoryCard: React.FC<{ story: Story }> = ({ story }) => (
             <div className="snap-card__location">
               <IonIcon icon={locationOutline} className="snap-card__location-icon" />
               <IonText className="snap-card__location-text">
-                {formatCoords(story.lat, story.lng)}
+                {story.location}
               </IonText>
             </div>
           </div>

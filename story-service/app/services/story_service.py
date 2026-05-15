@@ -1,8 +1,10 @@
 import time
 import uuid
-from typing import List, Set, Tuple
+from typing import List, Optional, Set, Tuple
 
 import httpx
+from geopy.geocoders import Nominatim
+from geopy.exc import GeocoderServiceError
 
 from app.core.config import settings
 from app.core.exceptions import NotStoryAuthor, StoryNotFound
@@ -11,9 +13,36 @@ from app.repositories.story_repository import StoryRepository
 from app.schemas.story import ContactStoryGroup, StoryCreate
 
 
+_geolocator = Nominatim(user_agent="story-service", timeout=3)
+
+
 class StoryService:
     def __init__(self, repository: StoryRepository):
         self.repository = repository
+
+    # ------------------------------------------------------------------ #
+    #  Geocoding                                                           #
+    # ------------------------------------------------------------------ #
+
+    @staticmethod
+    def _reverse_geocode(lat: float, lng: float) -> Optional[str]:
+        try:
+            result = _geolocator.reverse((lat, lng), language="en", exactly_one=True)
+            if result is None:
+                return None
+            addr = result.raw.get("address", {})
+            city = (
+                addr.get("city")
+                or addr.get("town")
+                or addr.get("village")
+                or addr.get("municipality")
+            )
+            country = addr.get("country")
+            if city and country:
+                return f"{city}, {country}"
+            return country or city
+        except GeocoderServiceError:
+            return None
 
     # ------------------------------------------------------------------ #
     #  Contacts helpers                                                    #
@@ -56,6 +85,7 @@ class StoryService:
             caption=payload.caption,
             lat=payload.lat,
             lng=payload.lng,
+            location=self._reverse_geocode(payload.lat, payload.lng),
             created_at=now,
             expires_at=now + settings.story_ttl_seconds,
         )
