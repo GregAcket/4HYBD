@@ -1,15 +1,8 @@
 import { IonIcon, IonSkeletonText, IonText } from '@ionic/react'
 import { locationOutline } from 'ionicons/icons'
 import type { Story } from '@/lib/types/story'
+import { timeAgo } from '@/lib/utils/timeAgo'
 import StoryAvatar from './StoryAvatar'
-
-function timeAgo(ts: number): string {
-  const diff = Math.floor((Date.now() / 1000) - ts)
-  if (diff < 60) return `${diff}s ago`
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
-  return `${Math.floor(diff / 86400)}d ago`
-}
 
 export const StoryCard: React.FC<{ story: Story }> = ({ story }) => (
   <div className="snap-card">

@@ -19,19 +19,16 @@ const ContactStories: React.FC = () => {
     <>
       <div className="contact-stories">
         <div className="contact-stories__scroll">
-          {/* Create Story button */}
           <AddStoryBubble onAdd={openCreation} />
 
           {isLoading && Array.from({ length: 4 }).map((_, i) => <SkeletonBubble key={i} />)}
 
-          {/* Empty state */}
           {!isLoading && !isError && groups.length === 0 && (
             <div className="contact-stories__empty">
-              <IonText color="medium">Aucune story de tes contacts</IonText>
+              <IonText color="medium">No stories from your contacts</IonText>
             </div>
           )}
 
-          {/* Contact stories */}
           {groups.map((group) => (
             <ContactBubble
               key={group.author_id}
@@ -42,12 +39,10 @@ const ContactStories: React.FC = () => {
         </div>
       </div>
 
-      {/* Story Viewer */}
       {selectedGroup && (
         <StoryViewer group={selectedGroup} onClose={() => setSelectedGroup(null)} />
       )}
 
-      {/* Story Creation */}
       <StoryCreationModal />
     </>
   )

@@ -24,9 +24,7 @@ def _to_out_many(stories, service: "StoryService") -> list[StoryOut]:
     return [_to_out(s, counts.get(s.id, 0)) for s in stories]
 
 
-# ------------------------------------------------------------------ #
-#  Feeds (définis avant /{story_id} pour éviter les conflits de route)
-# ------------------------------------------------------------------ #
+# Feed routes are declared before /{story_id} to avoid path conflicts.
 
 @router.get("/feed", response_model=FeedPage)
 def get_feed(
@@ -55,10 +53,6 @@ def get_contact_feed(
         next_skip=skip + limit if has_more else None,
     )
 
-
-# ------------------------------------------------------------------ #
-#  CRUD                                                                #
-# ------------------------------------------------------------------ #
 
 @router.post("", response_model=StoryOut, status_code=status.HTTP_201_CREATED)
 def create_story(

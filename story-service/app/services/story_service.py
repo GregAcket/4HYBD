@@ -20,10 +20,6 @@ class StoryService:
     def __init__(self, repository: StoryRepository):
         self.repository = repository
 
-    # ------------------------------------------------------------------ #
-    #  Geocoding                                                           #
-    # ------------------------------------------------------------------ #
-
     @staticmethod
     def _reverse_geocode(lat: float, lng: float) -> Optional[str]:
         try:
@@ -43,10 +39,6 @@ class StoryService:
             return country or city
         except GeocoderServiceError:
             return None
-
-    # ------------------------------------------------------------------ #
-    #  Contacts helpers                                                    #
-    # ------------------------------------------------------------------ #
 
     def _get_contact_ids(self, user_id: str) -> Set[str]:
         url = settings.messaging_service_url.rstrip("/")
@@ -68,10 +60,6 @@ class StoryService:
             return ids
         except Exception:
             return set()
-
-    # ------------------------------------------------------------------ #
-    #  CRUD                                                                #
-    # ------------------------------------------------------------------ #
 
     def create(self, author_id: str, payload: StoryCreate) -> Story:
         now = int(time.time())
@@ -125,10 +113,6 @@ class StoryService:
 
     def count_views_bulk(self, story_ids: List[str]) -> dict:
         return self.repository.count_viewers_bulk(story_ids)
-
-    # ------------------------------------------------------------------ #
-    #  Feeds                                                               #
-    # ------------------------------------------------------------------ #
 
     def get_feed(self, user_id: str, skip: int, limit: int) -> Tuple[List[Story], bool]:
         """Flat list of contact stories sorted by date desc (current user excluded)."""

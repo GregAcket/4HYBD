@@ -33,7 +33,7 @@ const Discover: React.FC = () => {
     selectedCity ?? (userCoords ? { name: 'Near you', ...userCoords } : null)
 
   const subtitle = selectedCity
-    ? `${selectedCity.name}, France · Stories within ${NEARBY_RADIUS_KM}km`
+    ? `${selectedCity.name}, France`
     : userCoords
       ? 'Stories near you'
       : isLocating
@@ -88,7 +88,7 @@ const Discover: React.FC = () => {
         />
 
         {filteredCities.length > 0 && (
-          <div className="discover__chips" role="listbox" aria-label="City suggestions">
+          <div className="discover__chips">
             {filteredCities.map((city) => (
               <button
                 key={city.name}
@@ -133,11 +133,11 @@ const Discover: React.FC = () => {
 
           {isNearbyError ? (
             <div className="discover__error">
-              <IonText color="medium">Impossible de charger les stories proches</IonText>
+              <IonText color="medium">Failed to load nearby stories</IonText>
             </div>
           ) : !nearbyOrigin ? (
             <div className="discover__empty">
-              <IonText color="medium">Active la géolocalisation ou choisis une ville</IonText>
+              <IonText color="medium">Enable location or pick a city</IonText>
             </div>
           ) : (
             <div className="discover__near-scroll">
@@ -153,7 +153,7 @@ const Discover: React.FC = () => {
 
               {!isNearbyLoading && nearbyStories.length === 0 && (
                 <div className="discover__empty">
-                  <IonText color="medium">Aucune story dans cette zone</IonText>
+                  <IonText color="medium">No stories in this area</IonText>
                 </div>
               )}
 
@@ -179,7 +179,7 @@ const Discover: React.FC = () => {
 
           {isAllError ? (
             <div className="discover__error">
-              <IonText color="medium">Impossible de charger les stories</IonText>
+              <IonText color="medium">Failed to load stories</IonText>
             </div>
           ) : (
             <>
@@ -192,7 +192,7 @@ const Discover: React.FC = () => {
 
               {!isAllLoading && allStories.length === 0 && (
                 <div className="discover__empty">
-                  <IonText color="medium">Aucune story disponible</IonText>
+                  <IonText color="medium">No stories available</IonText>
                 </div>
               )}
 

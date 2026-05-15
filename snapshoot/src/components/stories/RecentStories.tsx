@@ -17,7 +17,7 @@ const RecentStories: React.FC = () => {
   if (isError) {
     return (
       <div className="recent-stories__error">
-        <IonText color="medium">Impossible de charger les stories</IonText>
+        <IonText color="medium">Failed to load stories</IonText>
       </div>
     )
   }
@@ -35,7 +35,7 @@ const RecentStories: React.FC = () => {
 
       {!isLoading && stories.length === 0 && (
         <div className="recent-stories__empty">
-          <IonText color="medium">Aucune story récente</IonText>
+          <IonText color="medium">No recent stories</IonText>
         </div>
       )}
 
@@ -47,7 +47,7 @@ const RecentStories: React.FC = () => {
         disabled={!hasNextPage || isFetchingNextPage}
         onIonInfinite={handleInfiniteScroll}
       >
-        <IonInfiniteScrollContent loadingText="Chargement…" />
+        <IonInfiniteScrollContent loadingText="Loading…" />
       </IonInfiniteScroll>
     </div>
   )
