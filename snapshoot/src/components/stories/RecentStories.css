@@ -105,15 +105,22 @@
 
 .snap-card__bottom__section--left {
   align-items: flex-start;
+  flex: 1;
+  min-width: 0;
 }
 .snap-card__bottom__section--right {
   align-items: flex-end;
 }
 
 .snap-card__caption {
+  display: block;
+  align-self: stretch;
   font-size: 14px;
   color: #fff;
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .snap-card__location {

@@ -4,8 +4,11 @@ import type { Story } from '@/lib/types/story'
 import { timeAgo } from '@/lib/utils/timeAgo'
 import StoryAvatar from './StoryAvatar'
 
-export const StoryCard: React.FC<{ story: Story }> = ({ story }) => (
-  <div className="snap-card">
+export const StoryCard: React.FC<{
+  story: Story
+  onClick?: () => void
+}> = ({ story, onClick }) => (
+  <div className="snap-card" onClick={onClick} role={onClick ? 'button' : undefined}>
     <div className="snap-card__media-wrapper">
       {story.media_type === 'video' ? (
         <video src={story.media_url} className="snap-card__media" muted playsInline preload="none" />

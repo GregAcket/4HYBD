@@ -1,11 +1,14 @@
 import { IonInfiniteScroll, IonInfiniteScrollContent, IonText } from '@ionic/react'
 import useRecentStories from '@/hooks/story/useRecentStories'
+import useStoryViewer from '@/hooks/story/useStoryViewer'
 import { StoryCard, SkeletonCard } from './StoryCard'
+import StoryViewer from './StoryViewer'
 import './RecentStories.css'
 
 const RecentStories: React.FC = () => {
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useRecentStories()
+  const { group, openStory, close } = useStoryViewer()
 
   const stories = data?.pages.flatMap((p) => p.stories) ?? []
 
@@ -40,7 +43,7 @@ const RecentStories: React.FC = () => {
       )}
 
       {stories.map((story) => (
-        <StoryCard key={story.id} story={story} />
+        <StoryCard key={story.id} story={story} onClick={() => openStory(story)} />
       ))}
 
       <IonInfiniteScroll
@@ -49,6 +52,8 @@ const RecentStories: React.FC = () => {
       >
         <IonInfiniteScrollContent loadingText="Loading…" />
       </IonInfiniteScroll>
+
+      {group && <StoryViewer group={group} onClose={close} />}
     </div>
   )
 }

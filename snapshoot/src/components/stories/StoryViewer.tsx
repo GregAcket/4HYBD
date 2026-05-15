@@ -14,6 +14,8 @@ import type { ContactStoryGroup } from '@/lib/types/story'
 import StoryAvatar from './StoryAvatar'
 import useMarkStoryViewed from '@/hooks/story/useMarkStoryViewed'
 
+const STORY_DURATION_MS = 20_000
+
 const StoryViewer: React.FC<{
   group: ContactStoryGroup
   onClose: () => void
@@ -28,6 +30,17 @@ const StoryViewer: React.FC<{
     viewedRef.current.add(story.id)
     markViewed(story.id)
   }, [story, markViewed])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (current < group.stories.length - 1) {
+        setCurrent(current + 1)
+      } else {
+        onClose()
+      }
+    }, STORY_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [current, group.stories.length, onClose])
 
   return (
     <IonModal isOpen onDidDismiss={onClose} className="story-viewer-modal">
@@ -48,13 +61,22 @@ const StoryViewer: React.FC<{
       </IonHeader>
       <IonContent style={{ '--background': '#000' }}>
         <div className="story-viewer__dots">
-          {group.stories.map((_, i) => (
-            <div
-              key={i}
-              className={`story-viewer__dot${i === current ? ' story-viewer__dot--active' : ''}`}
-              onClick={() => setCurrent(i)}
-            />
-          ))}
+          {group.stories.map((_, i) => {
+            const state =
+              i < current ? 'past' : i === current ? 'active' : 'future'
+            return (
+              <div
+                key={i}
+                className={`story-viewer__dot story-viewer__dot--${state}`}
+                onClick={() => setCurrent(i)}
+              >
+                <div
+                  key={i === current ? `active-${current}` : `${state}-${i}`}
+                  className="story-viewer__dot-fill"
+                />
+              </div>
+            )
+          })}
         </div>
         <div className="story-viewer__media-wrapper">
           {story.media_type === 'video' ? (

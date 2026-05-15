@@ -5,9 +5,12 @@ import { timeAgo } from '@/lib/utils/timeAgo'
 import StoryAvatar from './StoryAvatar'
 import './SmallStoryCard.css'
 
-const SmallStoryCard: React.FC<{ story: Story }> = ({ story }) => {
+const SmallStoryCard: React.FC<{
+  story: Story
+  onClick?: () => void
+}> = ({ story, onClick }) => {
   return (
-    <div className="small-card">
+    <div className="small-card" onClick={onClick} role={onClick ? 'button' : undefined}>
       <div className="small-card__media-wrapper">
         {story.media_type === 'video' ? (
           <video

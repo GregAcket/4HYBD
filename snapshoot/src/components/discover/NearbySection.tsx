@@ -1,6 +1,8 @@
 import { IonIcon, IonSkeletonText, IonText } from '@ionic/react'
 import { locationOutline } from 'ionicons/icons'
 import SmallStoryCard from '@/components/stories/SmallStoryCard'
+import StoryViewer from '@/components/stories/StoryViewer'
+import useStoryViewer from '@/hooks/story/useStoryViewer'
 import type { Story } from '@/lib/types/story'
 import type { City } from '@/lib/constants/cities.constants'
 
@@ -18,7 +20,9 @@ const NearbySection: React.FC<NearbySectionProps> = ({
   isError,
   hasOrigin,
   selectedCity,
-}) => (
+}) => {
+  const { group, openStory, close } = useStoryViewer()
+  return (
   <section>
     <div className="discover__section-header">
       <div className="discover__section-title">
@@ -58,12 +62,14 @@ const NearbySection: React.FC<NearbySectionProps> = ({
 
         {stories.map((story) => (
           <div key={story.id} className="discover__near-card">
-            <SmallStoryCard story={story} />
+            <SmallStoryCard story={story} onClick={() => openStory(story)} />
           </div>
         ))}
       </div>
     )}
+    {group && <StoryViewer group={group} onClose={close} />}
   </section>
-)
+  )
+}
 
 export default NearbySection

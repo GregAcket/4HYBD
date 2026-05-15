@@ -113,10 +113,27 @@
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.4);
   cursor: pointer;
+  overflow: hidden;
+  position: relative;
 }
 
-.story-viewer__dot--active {
+.story-viewer__dot-fill {
+  height: 100%;
   background: #fff;
+  width: 0;
+}
+
+.story-viewer__dot--past .story-viewer__dot-fill {
+  width: 100%;
+}
+
+.story-viewer__dot--active .story-viewer__dot-fill {
+  animation: story-viewer-dot-fill 30s linear forwards;
+}
+
+@keyframes story-viewer-dot-fill {
+  from { width: 0; }
+  to { width: 100%; }
 }
 
 .story-viewer__media-wrapper {

@@ -1,6 +1,8 @@
 import { IonIcon, IonText } from '@ionic/react'
 import { mapOutline } from 'ionicons/icons'
 import { StoryCard, SkeletonCard } from '@/components/stories/StoryCard'
+import StoryViewer from '@/components/stories/StoryViewer'
+import useStoryViewer from '@/hooks/story/useStoryViewer'
 import type { Story } from '@/lib/types/story'
 
 interface AllStoriesSectionProps {
@@ -13,7 +15,9 @@ const AllStoriesSection: React.FC<AllStoriesSectionProps> = ({
   stories,
   isLoading,
   isError,
-}) => (
+}) => {
+  const { group, openStory, close } = useStoryViewer()
+  return (
   <section>
     <div className="discover__section-header">
       <div className="discover__section-title">
@@ -43,11 +47,13 @@ const AllStoriesSection: React.FC<AllStoriesSectionProps> = ({
         )}
 
         {stories.map((story) => (
-          <StoryCard key={story.id} story={story} />
+          <StoryCard key={story.id} story={story} onClick={() => openStory(story)} />
         ))}
       </>
     )}
+    {group && <StoryViewer group={group} onClose={close} />}
   </section>
-)
+  )
+}
 
 export default AllStoriesSection
