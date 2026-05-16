@@ -92,6 +92,12 @@ class StoryService:
             raise NotStoryAuthor()
         self.repository.delete(story)
 
+    def delete_all_by_user(self, user_id: str) -> int:
+        stories = self.repository.list_by_user(user_id)
+        for story in stories:
+            self.repository.delete(story)
+        return len(stories)
+
     def search_nearby(self, lat: float, lng: float, radius_km: float) -> List[Story]:
         return self.repository.search_nearby(lat, lng, radius_km)
 

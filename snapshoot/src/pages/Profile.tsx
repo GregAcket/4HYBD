@@ -57,6 +57,7 @@ import {
 import type { UpdateUserPayload } from "@/lib/types/user";
 import "./Profile.css";
 import "./RegisterPage.css";
+import useDeleteAllStories from "@/hooks/story/useDeleteAllStories";
 
 const Profile: React.FC = () => {
   const history = useHistory();
@@ -86,6 +87,7 @@ const Profile: React.FC = () => {
   const [toast, setToast] = useState<{ message: string; color: string } | null>(
     null,
   );
+  const { mutate: deleteAllStories } = useDeleteAllStories();
 
   const handleLogout = () => {
     AuthService.logout();
@@ -521,7 +523,7 @@ const Profile: React.FC = () => {
             role: "destructive",
             handler: async () => {
               setShowDeleteStoriesAlert(false);
-              await handleDeleteStories();
+              deleteAllStories();
             },
           },
         ]}

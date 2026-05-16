@@ -1,9 +1,5 @@
-"""Lookup léger vers UserService pour hydrater pseudo + avatar sur les stories.
-
-UserService est la source de vérité pour le profil utilisateur. Les stories ne stockent
-plus `author_avatar_url` ; on le résout à la lecture via l'endpoint interne batch.
-
-Un cache mémoire avec TTL court évite de hammer UserService sur chaque page de feed.
+"""
+Lookup léger vers UserService pour hydrater pseudo + avatar sur les stories.
 """
 
 import time
@@ -23,8 +19,6 @@ class _Entry:
 
 
 class UserLookup:
-    """Singleton minuscule, importé là où on a besoin d'hydrater les sorties."""
-
     def __init__(self) -> None:
         self._cache: Dict[str, _Entry] = {}
 
