@@ -229,6 +229,32 @@
   margin: 0;
 }
 
+/* ── Stories scroll ──────────────────────────────────────── */
+.profile-stories-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 32px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.profile-stories-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-story-card-wrapper {
+  flex: 0 0 130px;
+  width: 130px;
+}
+
+.profile-section-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+
 /* ── Danger zone ─────────────────────────────────────────── */
 .profile-danger-zone {
   border-top: 1px solid #b71c1c55;

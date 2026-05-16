@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   IonIcon,
   IonButton,
@@ -6,6 +7,7 @@ import {
   IonToast,
   IonAvatar,
   IonSpinner,
+  IonSkeletonText,
   IonModal,
   IonHeader,
   IonToolbar,
@@ -34,13 +36,18 @@ import { Capacitor } from "@capacitor/core";
 import type { MediaResult } from "@capacitor/camera";
 import { Geolocation } from "@capacitor/geolocation";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
+import SmallStoryCard from "@/components/stories/SmallStoryCard";
+import StoryViewer from "@/components/stories/StoryViewer";
 import useProfile from "@/hooks/profile/useProfile";
+import useMyStories from "@/hooks/story/useMyStories";
+import useDeleteStory from "@/hooks/story/useDeleteStory";
+import useStoryViewer from "@/hooks/story/useStoryViewer";
 import useUserStore from "@/store/useUserStore";
 import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
 import ApiService from "@/services/api/ApiService";
-import { USER_DELETE_SUCCESS_MESSAGE } from "@/lib/constants/success.constants";
+import { STORIES_DELETE_SUCCESS_MESSAGE, USER_DELETE_SUCCESS_MESSAGE } from "@/lib/constants/success.constants";
 import type { UpdateUserPayload } from "@/lib/types/user";
 import "./Profile.css";
 import "./RegisterPage.css";
@@ -49,6 +56,10 @@ const Profile: React.FC = () => {
   const history = useHistory();
   const { profile, loading } = useProfile();
   const updateProfile = useUserStore((s) => s.updateProfile);
+  const queryClient = useQueryClient();
+  const { data: myStories, isLoading: storiesLoading } = useMyStories();
+  const { group: viewerGroup, openGroup, close: closeViewer } = useStoryViewer();
+  const { mutate: deleteStory } = useDeleteStory();
 
   const [showDeleteStoriesAlert, setShowDeleteStoriesAlert] = useState(false);
   const [showDeleteAccountAlert, setShowDeleteAccountAlert] = useState(false);
@@ -69,10 +80,10 @@ const Profile: React.FC = () => {
     const userId = ApiService.getUserId();
     if (!userId) return;
     const res = await UserService.deleteAllStories(userId);
-    setToast({
-      message: res.title,
-      color: res.title.includes("succès") ? "success" : "danger",
-    });
+    if (res === STORIES_DELETE_SUCCESS_MESSAGE) {
+      queryClient.invalidateQueries({ queryKey: ["stories", "user", userId] });
+    }
+    setToast({ message: res.title, color: res === STORIES_DELETE_SUCCESS_MESSAGE ? "success" : "danger" });
   };
 
   const handleDeleteAccount = async () => {
@@ -180,6 +191,57 @@ const Profile: React.FC = () => {
     }
   };
 
+  const buildStoryGroup = (startIdx: number) => ({
+    author_id: profile!.uid,
+    author_pseudo: profile!.pseudo,
+    author_avatar_url: profile?.avatarUrl ?? null,
+    stories: (myStories ?? [])
+      .slice(startIdx)
+      .concat((myStories ?? []).slice(0, startIdx))
+      .map((s) => ({ ...s, author_avatar_url: profile?.avatarUrl ?? s.author_avatar_url })),
+  })
+
+  const renderMyStories = () => {
+    if (storiesLoading) {
+      return (
+        <div className="profile-stories-scroll">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="profile-story-card-wrapper">
+              <IonSkeletonText animated style={{ borderRadius: 12, height: "173px" }} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+    if (myStories && myStories.length > 0) {
+      return (
+        <div className="profile-stories-scroll">
+          {myStories.map((story, idx) => (
+            <div key={story.id} className="profile-story-card-wrapper">
+              <SmallStoryCard
+                story={{ ...story, author_avatar_url: profile?.avatarUrl ?? story.author_avatar_url }}
+                onClick={() => openGroup(buildStoryGroup(idx))}
+              />
+            </div>
+          ))}
+        </div>
+      )
+    }
+    return (
+      <div className="profile-stories-card">
+        <IonIcon icon={cameraOutline} className="profile-stories-empty-icon" />
+        <p className="profile-stories-empty-text">No snaps yet</p>
+        <IonButton
+          className="register-btn"
+          size="small"
+          onClick={() => history.push("/tabs/camera")}
+        >
+          Take a snap
+        </IonButton>
+      </div>
+    )
+  }
+
   const logoutAction = (
     <IonButton
       fill="clear"
@@ -282,18 +344,22 @@ const Profile: React.FC = () => {
       <div className="profile-section-header">
         <IonIcon icon={appsOutline} />
         <span className="profile-section-title">My Stories</span>
+        {myStories && myStories.length > 0 && (
+          <span className="profile-section-count" style={{ marginLeft: "auto" }}>
+            {myStories.length}
+          </span>
+        )}
       </div>
-      <div className="profile-stories-card">
-        <IonIcon icon={cameraOutline} className="profile-stories-empty-icon" />
-        <p className="profile-stories-empty-text">No snaps yet</p>
-        <IonButton
-          className="register-btn"
-          size="small"
-          onClick={() => history.push("/tabs/camera")}
-        >
-          Take a snap
-        </IonButton>
-      </div>
+
+      {renderMyStories()}
+
+      {viewerGroup && (
+        <StoryViewer
+          group={viewerGroup}
+          onClose={closeViewer}
+          onDelete={(storyId) => deleteStory(storyId)}
+        />
+      )}
 
       {/* ── Danger Zone ── */}
       <div className="profile-danger-zone">

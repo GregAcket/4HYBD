@@ -8,8 +8,9 @@ import {
   IonButton,
   IonIcon,
   IonText,
+  IonAlert,
 } from '@ionic/react'
-import { closeOutline } from 'ionicons/icons'
+import { closeOutline, trashOutline } from 'ionicons/icons'
 import type { ContactStoryGroup } from '@/lib/types/story'
 import StoryAvatar from './StoryAvatar'
 import useMarkStoryViewed from '@/hooks/story/useMarkStoryViewed'
@@ -19,8 +20,10 @@ const STORY_DURATION_MS = 20_000
 const StoryViewer: React.FC<{
   group: ContactStoryGroup
   onClose: () => void
-}> = ({ group, onClose }) => {
+  onDelete?: (storyId: string) => void
+}> = ({ group, onClose, onDelete }) => {
   const [current, setCurrent] = useState(0)
+  const [showDeleteAlert, setShowDeleteAlert] = useState(false)
   const story = group.stories[current]
   const { mutate: markViewed } = useMarkStoryViewed()
   const viewedRef = useRef<Set<string>>(new Set())
@@ -53,6 +56,11 @@ const StoryViewer: React.FC<{
             </IonText>
           </div>
           <IonButtons slot="end">
+            {onDelete && (
+              <IonButton onClick={() => setShowDeleteAlert(true)}>
+                <IonIcon icon={trashOutline} style={{ color: '#ff4444' }} />
+              </IonButton>
+            )}
             <IonButton onClick={onClose}>
               <IonIcon icon={closeOutline} style={{ color: '#fff' }} />
             </IonButton>
@@ -62,19 +70,22 @@ const StoryViewer: React.FC<{
       <IonContent style={{ '--background': '#000' }}>
         <div className="story-viewer__dots">
           {group.stories.map((_, i) => {
-            const state =
-              i < current ? 'past' : i === current ? 'active' : 'future'
+            let state = 'future'
+            if (i < current) state = 'past'
+            else if (i === current) state = 'active'
             return (
-              <div
+              <button
                 key={i}
+                type="button"
                 className={`story-viewer__dot story-viewer__dot--${state}`}
                 onClick={() => setCurrent(i)}
+                aria-label={`Story ${i + 1}`}
               >
                 <div
                   key={i === current ? `active-${current}` : `${state}-${i}`}
                   className="story-viewer__dot-fill"
                 />
-              </div>
+              </button>
             )
           })}
         </div>
@@ -87,10 +98,29 @@ const StoryViewer: React.FC<{
           {story.caption && <div className="story-viewer__caption">{story.caption}</div>}
         </div>
         <div className="story-viewer__nav">
-          <div className="story-viewer__nav-prev" onClick={() => setCurrent(Math.max(0, current - 1))} />
-          <div className="story-viewer__nav-next" onClick={() => setCurrent(Math.min(group.stories.length - 1, current + 1))} />
+          <button type="button" className="story-viewer__nav-prev" aria-label="Story précédente" onClick={() => setCurrent(Math.max(0, current - 1))} />
+          <button type="button" className="story-viewer__nav-next" aria-label="Story suivante" onClick={() => setCurrent(Math.min(group.stories.length - 1, current + 1))} />
         </div>
       </IonContent>
+
+      <IonAlert
+        isOpen={showDeleteAlert}
+        header="Supprimer cette story ?"
+        message="Cette action est irréversible."
+        buttons={[
+          { text: 'Annuler', role: 'cancel', handler: () => setShowDeleteAlert(false) },
+          {
+            text: 'Supprimer',
+            role: 'destructive',
+            handler: () => {
+              setShowDeleteAlert(false)
+              onDelete!(story.id)
+              onClose()
+            },
+          },
+        ]}
+        onDidDismiss={() => setShowDeleteAlert(false)}
+      />
     </IonModal>
   )
 }

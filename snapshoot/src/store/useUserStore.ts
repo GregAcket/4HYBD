@@ -24,6 +24,7 @@ const useUserStore = create<UserState>((set) => ({
         queryKey: PROFILE_QUERY_KEY,
         queryFn: () => UserService.getProfile(userId),
       })
+      queryClient.setQueryData(['users', userId], data)
       set({ profile: data, loading: false })
     } catch {
       set({ error: 'Impossible de charger le profil', loading: false })
@@ -41,6 +42,7 @@ const useUserStore = create<UserState>((set) => ({
     try {
       const updated = await UserService.updateProfile(userId, payload)
       queryClient.setQueryData(PROFILE_QUERY_KEY, updated)
+      queryClient.setQueryData(['users', userId], updated)
       set({ profile: updated })
       return true
     } catch {

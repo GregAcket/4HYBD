@@ -29,3 +29,8 @@ export const USER_DELETE_SUCCESS_MESSAGE: Message = {
   title: "Compte supprimé avec succès",
   description: "",
 };
+
+export const STORIES_DELETE_SUCCESS_MESSAGE: Message = {
+  title: "Stories supprimées avec succès",
+  description: "",
+};
