@@ -26,8 +26,6 @@ def _to_out_many(stories, service: "StoryService") -> list[StoryOut]:
     return StoryService.hydrate_avatars(outs)
 
 
-# Feed routes are declared before /{story_id} to avoid path conflicts.
-
 @router.get("/feed", response_model=FeedPage)
 def get_feed(
     skip: int = Query(0, ge=0),
@@ -116,6 +114,15 @@ def list_viewers(
         count = service.count_views(story_id)
         return ViewerList(count=count, viewers=[])
     return ViewerList(count=len(viewers), viewers=viewers)
+
+
+@router.delete("", status_code=status.HTTP_200_OK)
+def delete_all_stories(
+    user_id: str = Depends(get_current_user),
+    service: StoryService = Depends(get_story_service),
+):
+    deleted = service.delete_all_by_user(user_id)
+    return {"deleted": deleted}
 
 
 @router.delete("/{story_id}", status_code=status.HTTP_204_NO_CONTENT)
