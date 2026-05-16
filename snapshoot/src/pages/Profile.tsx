@@ -47,6 +47,7 @@ import { USER_DELETE_SUCCESS_MESSAGE } from "@/lib/constants/success.constants";
 import type { UpdateUserPayload } from "@/lib/types/user";
 import "./Profile.css";
 import "./RegisterPage.css";
+import useDeleteAllStories from "@/hooks/story/useDeleteAllStories";
 
 const Profile: React.FC = () => {
   const history = useHistory();
@@ -66,21 +67,13 @@ const Profile: React.FC = () => {
   const [toast, setToast] = useState<{ message: string; color: string } | null>(
     null,
   );
+  const {mutate: deleteAllStories} = useDeleteAllStories();
 
   const handleLogout = () => {
     AuthService.logout();
     history.replace("/login");
   };
 
-  const handleDeleteStories = async () => {
-    const userId = ApiService.getUserId();
-    if (!userId) return;
-    const res = await UserService.deleteAllStories(userId);
-    setToast({
-      message: res.title,
-      color: res.title.includes("succès") ? "success" : "danger",
-    });
-  };
 
   const handleDeleteAccount = async () => {
     const userId = ApiService.getUserId();
@@ -388,7 +381,7 @@ const Profile: React.FC = () => {
             role: "destructive",
             handler: async () => {
               setShowDeleteStoriesAlert(false);
-              await handleDeleteStories();
+              deleteAllStories();
             },
           },
         ]}
