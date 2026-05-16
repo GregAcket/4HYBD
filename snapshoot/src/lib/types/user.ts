@@ -21,3 +21,10 @@ export interface UserProfile {
   friendsCount?: number
   viewsCount?: number
 }
+
+export type UpdateUserPayload = {
+  pseudo?: string
+  bio?: string
+  location?: string
+  avatarUrl?: string
+}

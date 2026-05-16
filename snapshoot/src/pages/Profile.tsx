@@ -6,24 +6,43 @@ import {
   IonToast,
   IonAvatar,
   IonSpinner,
+  IonModal,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonInput,
+  IonTextarea,
+  IonButtons,
+  IonActionSheet,
 } from "@ionic/react";
 import {
-  settingsOutline,
+  logOutOutline,
   createOutline,
   cameraOutline,
   locationOutline,
   mailOutline,
   appsOutline,
   trashOutline,
-  personRemoveOutline,
+  personOutline,
+  closeOutline,
+  imagesOutline,
 } from "ionicons/icons";
 import { useHistory } from "react-router-dom";
+import { Camera, MediaTypeSelection } from "@capacitor/camera";
+import { Capacitor } from "@capacitor/core";
+import type { MediaResult } from "@capacitor/camera";
+import { Geolocation } from "@capacitor/geolocation";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 import useProfile from "@/hooks/profile/useProfile";
+import useUserStore from "@/store/useUserStore";
+import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
 import ApiService from "@/services/api/ApiService";
 import useStoryCreationStore from "@/store/useStoryCreationStore";
+import { USER_DELETE_SUCCESS_MESSAGE } from "@/lib/constants/success.constants";
+import type { UpdateUserPayload } from "@/lib/types/user";
 import "./Profile.css";
 import "./RegisterPage.css";
 
@@ -31,8 +50,14 @@ const Profile: React.FC = () => {
   const history = useHistory();
   const { profile, loading } = useProfile();
   const openCreation = useStoryCreationStore((s) => s.open);
+  const updateProfile = useUserStore((s) => s.updateProfile);
+
   const [showDeleteStoriesAlert, setShowDeleteStoriesAlert] = useState(false);
   const [showDeleteAccountAlert, setShowDeleteAccountAlert] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showAvatarActionSheet, setShowAvatarActionSheet] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [editForm, setEditForm] = useState({ pseudo: "", bio: "" });
   const [toast, setToast] = useState<{ message: string; color: string } | null>(
     null,
   );
@@ -56,7 +81,7 @@ const Profile: React.FC = () => {
     const userId = ApiService.getUserId();
     if (!userId) return;
     const res = await UserService.deleteAccount(userId);
-    if (res.title.includes("succès")) {
+    if (res === USER_DELETE_SUCCESS_MESSAGE) {
       AuthService.logout();
       history.replace("/login");
     } else {
@@ -64,26 +89,114 @@ const Profile: React.FC = () => {
     }
   };
 
-  const settingsAction = (
+  const handleAvatarChange = () => setShowAvatarActionSheet(true);
+
+  const handlePickAvatar = async (source: "camera" | "gallery") => {
+    try {
+      let picked: MediaResult;
+      if (source === "camera") {
+        picked = await Camera.takePhoto({ quality: 80 });
+      } else {
+        const result = await Camera.chooseFromGallery({
+          mediaType: MediaTypeSelection.Photo,
+        });
+        if (!result.results.length) return;
+        picked = result.results[0];
+      }
+      setUpdating(true);
+      const nativeUri = picked.uri ?? picked.webPath;
+      if (!nativeUri) throw new Error("No URI");
+      const webUrl = Capacitor.isNativePlatform()
+        ? Capacitor.convertFileSrc(nativeUri)
+        : (picked.webPath ?? nativeUri);
+      const response = await fetch(webUrl);
+      if (!response.ok) throw new Error(`fetch ${response.status}`);
+      const blob = await response.blob();
+      const mimeType = blob.type || "image/jpeg";
+      const url = await uploadMedia(blob, mimeType);
+      const success = await updateProfile({ avatarUrl: url });
+      setToast({
+        message: success ? "Photo de profil mise à jour" : "Erreur lors de la mise à jour",
+        color: success ? "success" : "danger",
+      });
+    } catch (e) {
+      console.error("[Avatar] error:", e);
+      setToast({ message: "Impossible de mettre à jour la photo", color: "danger" });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleLocationUpdate = async () => {
+    try {
+      setUpdating(true);
+      await Geolocation.requestPermissions();
+      const { coords } = await Geolocation.getCurrentPosition({ timeout: 10000 });
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`,
+        { headers: { "Accept-Language": "fr", "User-Agent": "Snapshoot/1.0" } },
+      );
+      const data = await res.json();
+      const addr = data.address ?? {};
+      const city = addr.city || addr.town || addr.village || addr.county || "";
+      const country = addr.country || "";
+      const location = [city, country].filter(Boolean).join(", ") || data.display_name;
+      const success = await updateProfile({ location });
+      setToast({
+        message: success
+          ? `Localisation mise à jour : ${location}`
+          : "Erreur lors de la mise à jour",
+        color: success ? "success" : "danger",
+      });
+    } catch {
+      setToast({ message: "Impossible de récupérer la localisation", color: "danger" });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const openEditModal = () => {
+    setEditForm({
+      pseudo: profile?.pseudo ?? "",
+      bio: profile?.bio ?? "",
+    });
+    setShowEditModal(true);
+  };
+
+  const handleEditSubmit = async () => {
+    const payload: UpdateUserPayload = {};
+    if (editForm.pseudo !== (profile?.pseudo ?? "")) payload.pseudo = editForm.pseudo;
+    if (editForm.bio !== (profile?.bio ?? "")) payload.bio = editForm.bio;
+    if (Object.keys(payload).length === 0) {
+      setShowEditModal(false);
+      return;
+    }
+    setUpdating(true);
+    const success = await updateProfile(payload);
+    setUpdating(false);
+    if (success) {
+      setShowEditModal(false);
+      setToast({ message: "Profil mis à jour", color: "success" });
+    } else {
+      setToast({ message: "Erreur lors de la mise à jour", color: "danger" });
+    }
+  };
+
+  const logoutAction = (
     <IonButton
       fill="clear"
-      size="small"
+      size="default"
       className="profile-settings-btn"
       onClick={handleLogout}
     >
-      <IonIcon icon={settingsOutline} />
+      <IonIcon icon={logOutOutline} />
     </IonButton>
   );
 
   if (loading) {
     return (
-      <GeneralLayout
-        title="Profile"
-        actions={settingsAction}
-      >
-        <div
-          style={{ display: "flex", justifyContent: "center", paddingTop: 48 }}
-        >
+      <GeneralLayout title="Profile" actions={logoutAction}>
+        <div style={{ display: "flex", justifyContent: "center", paddingTop: 48 }}>
           <IonSpinner name="crescent" />
         </div>
       </GeneralLayout>
@@ -91,16 +204,14 @@ const Profile: React.FC = () => {
   }
 
   return (
-    <GeneralLayout
-      title="Profile"
-      actions={settingsAction}
-    >
+    <GeneralLayout title="Profile" actions={logoutAction}>
       {/* ── User card ── */}
       <div className="profile-card">
         <IonButton
           fill="clear"
           size="small"
           className="profile-edit-btn"
+          onClick={openEditModal}
         >
           <IonIcon icon={createOutline} />
         </IonButton>
@@ -109,17 +220,24 @@ const Profile: React.FC = () => {
           <div className="profile-avatar-wrapper">
             <IonAvatar className="profile-avatar">
               {profile?.avatarUrl ? (
-                <img
-                  src={profile.avatarUrl}
-                  alt="avatar"
-                />
+                <img src={profile.avatarUrl} alt="avatar" />
               ) : (
-                <div className="profile-avatar-placeholder" />
+                <div className="profile-avatar-placeholder">📷</div>
               )}
             </IonAvatar>
-            <div className="profile-avatar-badge">
-              <IonIcon icon={cameraOutline} />
-            </div>
+            <button
+              className="profile-avatar-badge"
+              onClick={handleAvatarChange}
+            >
+              {updating ? (
+                <IonSpinner
+                  name="crescent"
+                  style={{ width: 14, height: 14, color: "#fff" }}
+                />
+              ) : (
+                <IonIcon icon={cameraOutline} />
+              )}
+            </button>
           </div>
 
           <div className="profile-info">
@@ -131,10 +249,13 @@ const Profile: React.FC = () => {
         </div>
 
         <div className="profile-card-bottom">
-          <span className="profile-meta-item">
+          <button
+            className="profile-meta-item profile-meta-item--clickable"
+            onClick={handleLocationUpdate}
+          >
             <IonIcon icon={locationOutline} />
             {profile?.location ?? "Paris, France"}
-          </span>
+          </button>
           <span className="profile-meta-separator">·</span>
           <span className="profile-meta-item">
             <IonIcon icon={mailOutline} />
@@ -150,9 +271,7 @@ const Profile: React.FC = () => {
           <span className="profile-stat-label">Snaps</span>
         </div>
         <div className="profile-stat-card">
-          <span className="profile-stat-value">
-            {profile?.friendsCount ?? 4}
-          </span>
+          <span className="profile-stat-value">{profile?.friendsCount ?? 4}</span>
           <span className="profile-stat-label">Friends</span>
         </div>
         <div className="profile-stat-card">
@@ -167,10 +286,7 @@ const Profile: React.FC = () => {
         <span className="profile-section-title">My Stories</span>
       </div>
       <div className="profile-stories-card">
-        <IonIcon
-          icon={cameraOutline}
-          className="profile-stories-empty-icon"
-        />
+        <IonIcon icon={cameraOutline} className="profile-stories-empty-icon" />
         <p className="profile-stories-empty-text">No snaps yet</p>
         <IonButton
           className="register-btn"
@@ -195,10 +311,61 @@ const Profile: React.FC = () => {
           className="profile-danger-item"
           onClick={() => setShowDeleteAccountAlert(true)}
         >
-          <IonIcon icon={personRemoveOutline} />
+          <IonIcon icon={personOutline} />
           Delete my account
         </button>
       </div>
+
+      {/* ── Edit modal ── */}
+      <IonModal isOpen={showEditModal} onDidDismiss={() => setShowEditModal(false)}>
+        <IonHeader>
+          <IonToolbar className="profile-modal-toolbar">
+            <IonTitle>Modifier le profil</IonTitle>
+            <IonButtons slot="end">
+              <IonButton fill="clear" onClick={() => setShowEditModal(false)}>
+                <IonIcon icon={closeOutline} />
+              </IonButton>
+            </IonButtons>
+          </IonToolbar>
+        </IonHeader>
+        <IonContent className="profile-modal-content">
+          <div className="profile-modal-fields">
+            <div className="profile-modal-field">
+              <IonInput
+                label="Pseudo"
+                labelPlacement="stacked"
+                className="profile-modal-input"
+                value={editForm.pseudo}
+                maxlength={30}
+                onIonInput={(e) =>
+                  setEditForm((f) => ({ ...f, pseudo: e.detail.value ?? "" }))
+                }
+              />
+            </div>
+            <div className="profile-modal-field">
+              <IonTextarea
+                label="Bio"
+                labelPlacement="stacked"
+                className="profile-modal-input"
+                value={editForm.bio}
+                maxlength={160}
+                rows={3}
+                onIonInput={(e) =>
+                  setEditForm((f) => ({ ...f, bio: e.detail.value ?? "" }))
+                }
+              />
+            </div>
+          </div>
+          <IonButton
+            expand="block"
+            className="profile-modal-save-btn register-btn"
+            onClick={handleEditSubmit}
+            disabled={updating}
+          >
+            {updating ? <IonSpinner name="crescent" /> : "Enregistrer"}
+          </IonButton>
+        </IonContent>
+      </IonModal>
 
       {/* ── Alerts ── */}
       <IonAlert
@@ -243,6 +410,25 @@ const Profile: React.FC = () => {
           },
         ]}
         onDidDismiss={() => setShowDeleteAccountAlert(false)}
+      />
+
+      <IonActionSheet
+        isOpen={showAvatarActionSheet}
+        onDidDismiss={() => setShowAvatarActionSheet(false)}
+        header="Photo de profil"
+        buttons={[
+          {
+            text: "Prendre une photo",
+            icon: cameraOutline,
+            handler: () => handlePickAvatar("camera"),
+          },
+          {
+            text: "Choisir depuis la galerie",
+            icon: imagesOutline,
+            handler: () => handlePickAvatar("gallery"),
+          },
+          { text: "Annuler", role: "cancel" },
+        ]}
       />
 
       <IonToast
