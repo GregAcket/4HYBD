@@ -14,11 +14,12 @@ import {
 } from '@ionic/react'
 import { arrowBackOutline } from 'ionicons/icons'
 import useStoryCreationStore from '@/store/useStoryCreationStore'
-import useCurrentUser from '@/hooks/user/useCurrentUser'
 import useCreateStory from '@/hooks/story/useCreateStory'
 import { uploadMedia } from '@/services/media/mediaService'
 import CameraCapture from './CameraCapture'
 import './StoryCreationModal.css'
+import useProfile from '@/hooks/profile/useProfile'
+import useGeolocation from '@/hooks/useGeolocation'
 
 // ------------------------------------------------------------------ //
 //  Preview + caption screen                                           //
@@ -29,8 +30,9 @@ const PreviewScreen: React.FC = () => {
   const caption = useStoryCreationStore((s) => s.caption)
   const setCaption = useStoryCreationStore((s) => s.setCaption)
   const reset = useStoryCreationStore((s) => s.reset)
+  const {coords}=useGeolocation()
 
-  const { data: currentUser } = useCurrentUser()
+  const { profile } = useProfile()
   const { mutate: createStory, isPending } = useCreateStory()
 
   const isVideo = capturedMedia?.mimeType.startsWith('video') ?? false
@@ -46,9 +48,9 @@ const PreviewScreen: React.FC = () => {
         media_url: mediaUrl,
         media_type: mediaType,
         caption: caption || undefined,
-        lat: currentUser?.lat ?? 0,
-        lng: currentUser?.lng ?? 0,
-        author_pseudo: currentUser?.pseudo ?? 'Unknown',
+        lat: coords?.lat ?? 0,
+        lng: coords?.lng ?? 0,
+        author_pseudo: profile?.pseudo ?? 'Unknown',
       },
       { onSuccess: reset, onError: reset },
     )

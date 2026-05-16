@@ -15,7 +15,7 @@ const useGeolocation = () => {
     let cancelled = false
     ;(async () => {
       try {
-        const pos = await Geolocation.getCurrentPosition({ timeout: 10_000 })
+        const pos = await Geolocation.getCurrentPosition({ timeout: 10000 })
         if (cancelled) return
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })
       } catch (e) {

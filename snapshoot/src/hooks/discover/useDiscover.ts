@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import useRecentStories from '@/hooks/story/useRecentStories'
 import useNearbyStories from '@/hooks/story/useNearbyStories'
-import useGeolocation from '@/hooks/useGeolocation'
 import useCitySearch from '@/hooks/discover/useCitySearch'
 import ApiService from '@/services/api/ApiService'
 import { NEARBY_RADIUS_KM, type City } from '@/lib/constants/cities.constants'
+import useGeolocation from '../useGeolocation'
 
 const useDiscover = () => {
   const [query, setQuery] = useState('')
   const [selectedCity, setSelectedCity] = useState<City | null>(null)
-
   const { coords: userCoords, isLoading: isLocating } = useGeolocation()
 
   const { data: searchResults = [], isFetching: isSearching } = useCitySearch(query)
