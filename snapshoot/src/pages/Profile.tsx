@@ -42,6 +42,7 @@ import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
 import ApiService from "@/services/api/ApiService";
 import useStoryCreationStore from "@/store/useStoryCreationStore";
+import useGeolocationConsentStore from "@/store/useGeolocationConsentStore";
 import { USER_DELETE_SUCCESS_MESSAGE } from "@/lib/constants/success.constants";
 import type { UpdateUserPayload } from "@/lib/types/user";
 import "./Profile.css";
@@ -51,6 +52,8 @@ const Profile: React.FC = () => {
   const history = useHistory();
   const { profile, loading } = useProfile();
   const openCreation = useStoryCreationStore((s) => s.open);
+  const geoConsent = useGeolocationConsentStore((s) => s.consent);
+  const promptGeoConsent = useGeolocationConsentStore((s) => s.promptForConsent);
   const updateProfile = useUserStore((s) => s.updateProfile);
   const { reverseGeocode } = useReverseGeocode();
 
@@ -130,6 +133,10 @@ const Profile: React.FC = () => {
   };
 
   const handleLocationUpdate = async () => {
+    if (geoConsent !== "granted") {
+      promptGeoConsent();
+      return;
+    }
     try {
       setUpdating(true);
       await Geolocation.requestPermissions();

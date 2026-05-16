@@ -184,3 +184,65 @@
   padding: 24px 0;
   font-size: 14px;
 }
+
+.discover__consent-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+}
+
+.discover__consent-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-danger-rgb), 0.15);
+  color: var(--ion-color-danger);
+  flex-shrink: 0;
+}
+
+.discover__consent-icon ion-icon {
+  font-size: 20px;
+}
+
+.discover__consent-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.discover__consent-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+
+.discover__consent-subtitle {
+  font-size: 12px;
+  color: var(--color-muted-foreground);
+  line-height: 1.4;
+}
+
+.discover__consent-cta {
+  --background: var(--chart-4);
+  --color: #fff;
+  --border-radius: 10px;
+  --box-shadow: none;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  height: 34px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  flex-shrink: 0;
+}

@@ -20,6 +20,7 @@ import CameraCapture from './CameraCapture'
 import './StoryCreationModal.css'
 import useProfile from '@/hooks/profile/useProfile'
 import useGeolocation from '@/hooks/useGeolocation'
+import useGeolocationConsentStore from '@/store/useGeolocationConsentStore'
 
 // ------------------------------------------------------------------ //
 //  Preview + caption screen                                           //
@@ -30,7 +31,8 @@ const PreviewScreen: React.FC = () => {
   const caption = useStoryCreationStore((s) => s.caption)
   const setCaption = useStoryCreationStore((s) => s.setCaption)
   const reset = useStoryCreationStore((s) => s.reset)
-  const {coords}=useGeolocation()
+  const consent = useGeolocationConsentStore((s) => s.consent)
+  const { coords } = useGeolocation(consent === 'granted')
 
   const { profile } = useProfile()
   const { mutate: createStory, isPending } = useCreateStory()

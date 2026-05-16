@@ -6,13 +6,20 @@ export interface Coords {
   lng: number
 }
 
-const useGeolocation = () => {
+const useGeolocation = (enabled: boolean = true) => {
   const [coords, setCoords] = useState<Coords | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(enabled)
 
   useEffect(() => {
+    if (!enabled) {
+      setCoords(null)
+      setError(null)
+      setIsLoading(false)
+      return
+    }
     let cancelled = false
+    setIsLoading(true)
     ;(async () => {
       try {
         const pos = await Geolocation.getCurrentPosition({ timeout: 10000 })
@@ -28,7 +35,7 @@ const useGeolocation = () => {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [enabled])
 
   return { coords, error, isLoading }
 }

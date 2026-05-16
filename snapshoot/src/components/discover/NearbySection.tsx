@@ -1,8 +1,9 @@
-import { IonIcon, IonSkeletonText, IonText } from '@ionic/react'
+import { IonButton, IonIcon, IonSkeletonText, IonText } from '@ionic/react'
 import { locationOutline } from 'ionicons/icons'
 import SmallStoryCard from '@/components/stories/SmallStoryCard'
 import StoryViewer from '@/components/stories/StoryViewer'
 import useStoryViewer from '@/hooks/story/useStoryViewer'
+import useGeolocationConsentStore from '@/store/useGeolocationConsentStore'
 import type { Story } from '@/lib/types/story'
 import type { City } from '@/lib/constants/cities.constants'
 
@@ -22,6 +23,9 @@ const NearbySection: React.FC<NearbySectionProps> = ({
   selectedCity,
 }) => {
   const { group, openStory, close } = useStoryViewer()
+  const geoConsent = useGeolocationConsentStore((s) => s.consent)
+  const promptGeoConsent = useGeolocationConsentStore((s) => s.promptForConsent)
+  const showEnableLocation = !selectedCity && geoConsent !== 'granted'
   return (
   <section>
     <div className="discover__section-header">
@@ -37,6 +41,21 @@ const NearbySection: React.FC<NearbySectionProps> = ({
     {isError ? (
       <div className="discover__error">
         <IonText color="medium">Failed to load nearby stories</IonText>
+      </div>
+    ) : showEnableLocation ? (
+      <div className="discover__consent-card">
+        <div className="discover__consent-icon">
+          <IonIcon icon={locationOutline} />
+        </div>
+        <div className="discover__consent-text">
+          <span className="discover__consent-title">Localisation désactivée</span>
+          <span className="discover__consent-subtitle">
+            Activez-la pour découvrir les stories à proximité.
+          </span>
+        </div>
+        <IonButton className="discover__consent-cta" onClick={promptGeoConsent}>
+          Activer
+        </IonButton>
       </div>
     ) : !hasOrigin ? (
       <div className="discover__empty">
