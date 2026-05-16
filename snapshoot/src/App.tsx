@@ -15,7 +15,7 @@ import Discover from './pages/Discover';
 import Profile from './pages/Profile';
 import TabMenu from './components/tab-menu/TabMenu';
 import ProtectedRoute from './components/ProtectedRoute';
-import GeolocationConsentPrompt from './components/GeolocationConsentPrompt';
+import PermissionsSetup from './components/PermissionsSetup';
 import useAuthStore from '@/store/useAuthStore';
 
 import '@ionic/react/css/core.css';
@@ -38,7 +38,6 @@ const App: React.FC = () => {
 
   return (
     <IonApp>
-      <GeolocationConsentPrompt />
       <IonReactRouter>
         <IonRouterOutlet>
           {/* Auth routes */}
@@ -48,6 +47,7 @@ const App: React.FC = () => {
           {/* Protected tabs */}
           <Route path="/tabs">
             <ProtectedRoute>
+              <PermissionsSetup />
               <IonTabs>
                 <IonRouterOutlet>
                   <Route exact path="/tabs/home" component={Home} />

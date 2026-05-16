@@ -91,7 +91,7 @@ const StoryViewer: React.FC<{
         </div>
         <div className="story-viewer__media-wrapper">
           {story.media_type === 'video' ? (
-            <video src={story.media_url} autoPlay muted playsInline className="story-viewer__media" />
+            <video src={story.media_url} autoPlay playsInline className="story-viewer__media" />
           ) : (
             <img src={story.media_url} alt="" className="story-viewer__media" />
           )}

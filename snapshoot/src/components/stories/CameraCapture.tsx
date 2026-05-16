@@ -8,6 +8,7 @@ import {
   cameraOutline,
 } from 'ionicons/icons'
 import { Camera, MediaType } from '@capacitor/camera'
+import { Capacitor } from '@capacitor/core'
 import useStoryCreationStore, { type CapturedMedia } from '@/store/useStoryCreationStore'
 import './CameraCapture.css'
 
@@ -23,7 +24,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const streamRef = useRef<MediaStream | null>(null)
   const recorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
-  const recordTimerRef = useRef<number | null>(null)
+  const recordTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null)
   const recordStartRef = useRef<number>(0)
   const progressFrameRef = useRef<number | null>(null)
 
@@ -43,10 +44,25 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     stopStream()
     setIsReady(false)
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: next } },
-        audio: true,
-      })
+      if (Capacitor.isNativePlatform()) {
+        const { camera } = await Camera.checkPermissions()
+        if (camera !== 'granted') {
+          setError('Permission caméra refusée. Activez-la dans les paramètres de l\'application.')
+          return
+        }
+      }
+      let stream: MediaStream
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: next } },
+          audio: true,
+        })
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: next } },
+          audio: false,
+        })
+      }
       streamRef.current = stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream
@@ -63,7 +79,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     startStream(facing)
     return () => {
       stopStream()
-      if (recordTimerRef.current) window.clearTimeout(recordTimerRef.current)
+      if (recordTimerRef.current) globalThis.clearTimeout(recordTimerRef.current)
       if (progressFrameRef.current) cancelAnimationFrame(progressFrameRef.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,7 +161,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       recordStartRef.current = Date.now()
       setIsRecording(true)
       startProgressTicker()
-      recordTimerRef.current = window.setTimeout(() => stopRecording(), MAX_VIDEO_MS)
+      recordTimerRef.current = globalThis.setTimeout(() => stopRecording(), MAX_VIDEO_MS)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Enregistrement impossible')
     }
@@ -154,7 +170,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const stopRecording = () => {
     if (!recorderRef.current || !isRecording) return
     if (recordTimerRef.current) {
-      window.clearTimeout(recordTimerRef.current)
+      globalThis.clearTimeout(recordTimerRef.current)
       recordTimerRef.current = null
     }
     if (progressFrameRef.current) {
@@ -207,6 +223,11 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     input.click()
   }
 
+  const shutterInnerClass = `camera-capture__shutter-inner camera-capture__shutter-inner--${mode}${isRecording ? '-recording' : ''}`
+  let shutterAriaLabel = 'Enregistrer'
+  if (mode === 'photo') shutterAriaLabel = 'Prendre une photo'
+  else if (isRecording) shutterAriaLabel = 'Arrêter'
+
   return (
     <div className="camera-capture">
       <video
@@ -231,6 +252,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </IonText>
         </div>
       )}
+
 
       <div className="camera-capture__top">
         <IonButton fill="clear" onClick={onClose} className="camera-capture__icon-btn" aria-label="Fermer">
@@ -281,7 +303,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             className={`camera-capture__shutter camera-capture__shutter--${mode} ${isRecording ? 'camera-capture__shutter--recording' : ''}`}
             onClick={handleShutter}
             disabled={!isReady && !error}
-            aria-label={mode === 'photo' ? 'Prendre une photo' : isRecording ? 'Arrêter' : 'Enregistrer'}
+            aria-label={shutterAriaLabel}
           >
             {mode === 'video' && isRecording && (
               <svg className="camera-capture__shutter-progress" viewBox="0 0 100 100">
@@ -295,7 +317,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 />
               </svg>
             )}
-            <span className={`camera-capture__shutter-inner camera-capture__shutter-inner--${mode}${isRecording ? '-recording' : ''}`}>
+            <span className={shutterInnerClass}>
               {mode === 'video' && !isRecording && <IonIcon icon={videocamOutline} />}
               {mode === 'photo' && <IonIcon icon={cameraOutline} />}
             </span>

@@ -64,9 +64,6 @@ const Profile: React.FC = () => {
   const { profile, loading } = useProfile();
 
   const geoConsent = useGeolocationConsentStore((s) => s.consent);
-  const promptGeoConsent = useGeolocationConsentStore(
-    (s) => s.promptForConsent,
-  );
   const openCreation = useStoryCreationStore((s) => s.open);
   const updateProfile = useUserStore((s) => s.updateProfile);
   const { data: myStories, isLoading: storiesLoading } = useMyStories();
@@ -93,7 +90,6 @@ const Profile: React.FC = () => {
     AuthService.logout();
     history.replace("/login");
   };
-
 
   const handleDeleteAccount = async () => {
     const userId = ApiService.getUserId();
@@ -152,12 +148,11 @@ const Profile: React.FC = () => {
 
   const handleLocationUpdate = async () => {
     if (geoConsent !== "granted") {
-      promptGeoConsent();
+      setToast({ message: "Géolocalisation non activée. Activez-la dans les paramètres de l'appareil.", color: "warning" });
       return;
     }
     try {
       setUpdating(true);
-      await Geolocation.requestPermissions();
       const { coords } = await Geolocation.getCurrentPosition({
         timeout: 10000,
       });
@@ -513,9 +508,15 @@ const Profile: React.FC = () => {
               setShowDeleteStoriesAlert(false);
               deleteAllStories(undefined, {
                 onSuccess: () =>
-                  setToast({ message: STORIES_DELETE_SUCCESS_MESSAGE.title, color: "success" }),
+                  setToast({
+                    message: STORIES_DELETE_SUCCESS_MESSAGE.title,
+                    color: "success",
+                  }),
                 onError: () =>
-                  setToast({ message: "Erreur lors de la suppression", color: "danger" }),
+                  setToast({
+                    message: "Erreur lors de la suppression",
+                    color: "danger",
+                  }),
               });
             },
           },
