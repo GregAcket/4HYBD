@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   IonIcon,
   IonButton,
@@ -48,6 +47,7 @@ import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
 import ApiService from "@/services/api/ApiService";
+
 import useStoryCreationStore from "@/store/useStoryCreationStore";
 import useGeolocationConsentStore from "@/store/useGeolocationConsentStore";
 import {
@@ -62,13 +62,13 @@ import useDeleteAllStories from "@/hooks/story/useDeleteAllStories";
 const Profile: React.FC = () => {
   const history = useHistory();
   const { profile, loading } = useProfile();
-  const openCreation = useStoryCreationStore((s) => s.open);
+
   const geoConsent = useGeolocationConsentStore((s) => s.consent);
   const promptGeoConsent = useGeolocationConsentStore(
     (s) => s.promptForConsent,
   );
+  const openCreation = useStoryCreationStore((s) => s.open);
   const updateProfile = useUserStore((s) => s.updateProfile);
-  const queryClient = useQueryClient();
   const { data: myStories, isLoading: storiesLoading } = useMyStories();
   const {
     group: viewerGroup,
@@ -94,18 +94,6 @@ const Profile: React.FC = () => {
     history.replace("/login");
   };
 
-  const handleDeleteStories = async () => {
-    const userId = ApiService.getUserId();
-    if (!userId) return;
-    const res = await UserService.deleteAllStories(userId);
-    if (res === STORIES_DELETE_SUCCESS_MESSAGE) {
-      queryClient.invalidateQueries({ queryKey: ["stories", "user", userId] });
-    }
-    setToast({
-      message: res.title,
-      color: res === STORIES_DELETE_SUCCESS_MESSAGE ? "success" : "danger",
-    });
-  };
 
   const handleDeleteAccount = async () => {
     const userId = ApiService.getUserId();
@@ -288,7 +276,7 @@ const Profile: React.FC = () => {
         <IonButton
           className="register-btn"
           size="small"
-          onClick={() => history.push("/tabs/camera")}
+          onClick={openCreation}
         >
           Take a snap
         </IonButton>
@@ -521,9 +509,14 @@ const Profile: React.FC = () => {
           {
             text: "Supprimer",
             role: "destructive",
-            handler: async () => {
+            handler: () => {
               setShowDeleteStoriesAlert(false);
-              deleteAllStories();
+              deleteAllStories(undefined, {
+                onSuccess: () =>
+                  setToast({ message: STORIES_DELETE_SUCCESS_MESSAGE.title, color: "success" }),
+                onError: () =>
+                  setToast({ message: "Erreur lors de la suppression", color: "danger" }),
+              });
             },
           },
         ]}

@@ -64,7 +64,9 @@ public class UsersController(
         return user is null ? NotFound() : Ok(user);
     }
 
-    /// <summary>endpoint externe</summary>
+    /// <summary>
+    /// endpoint externe
+    /// </summary>
     [AllowAnonymous]
     [HttpGet("internal/{uid:guid}")]
     [ProducesResponseType(typeof(UserDto), 200)]
@@ -75,7 +77,9 @@ public class UsersController(
         return user is null ? NotFound() : Ok(user);
     }
 
-    /// <summary>récupère plusieurs utilisateurs en une requête (externe)</summary>
+    /// <summary>
+    /// récupère plusieurs utilisateurs en une requête (externe)
+    /// </summary>
     [AllowAnonymous]
     [HttpGet("internal")]
     [ProducesResponseType(typeof(IEnumerable<UserDto>), 200)]
@@ -88,16 +92,9 @@ public class UsersController(
             .Select(s => Guid.TryParse(s, out var g) ? g : (Guid?)null)
             .Where(g => g.HasValue)
             .Select(g => g!.Value)
-            .Distinct()
-            .ToList();
+            .Distinct();
 
-        var users = new List<UserDto>();
-        foreach (var uid in guids)
-        {
-            var user = await userService.GetByUidAsync(uid);
-            if (user is not null) users.Add(user);
-        }
-        return Ok(users);
+        return Ok(await userService.GetByUidsAsync(guids));
     }
 
     /// <summary>

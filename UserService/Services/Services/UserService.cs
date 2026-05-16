@@ -10,6 +10,9 @@ public class UserService(IUserRepository userRepository) : IUserService
     public async Task<UserDto?> GetByUidAsync(Guid uid)
         => await userRepository.GetByUidAsync(uid);
 
+    public async Task<IEnumerable<UserDto>> GetByUidsAsync(IEnumerable<Guid> uids)
+        => await userRepository.GetByUidsAsync(uids);
+
     public async Task<IEnumerable<UserDto>> GetAllAsync()
         => await userRepository.GetAllAsync();
 
