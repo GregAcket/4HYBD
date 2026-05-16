@@ -64,6 +64,42 @@ public class UsersController(
         return user is null ? NotFound() : Ok(user);
     }
 
+    /// <summary>endpoint externe</summary>
+    [AllowAnonymous]
+    [HttpGet("internal/{uid:guid}")]
+    [ProducesResponseType(typeof(UserDto), 200)]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> GetInternal(Guid uid)
+    {
+        var user = await userService.GetByUidAsync(uid);
+        return user is null ? NotFound() : Ok(user);
+    }
+
+    /// <summary>récupère plusieurs utilisateurs en une requête (externe)</summary>
+    [AllowAnonymous]
+    [HttpGet("internal")]
+    [ProducesResponseType(typeof(IEnumerable<UserDto>), 200)]
+    public async Task<IActionResult> GetInternalBatch([FromQuery] string ids)
+    {
+        if (string.IsNullOrWhiteSpace(ids))
+            return Ok(Array.Empty<UserDto>());
+
+        var guids = ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(s => Guid.TryParse(s, out var g) ? g : (Guid?)null)
+            .Where(g => g.HasValue)
+            .Select(g => g!.Value)
+            .Distinct()
+            .ToList();
+
+        var users = new List<UserDto>();
+        foreach (var uid in guids)
+        {
+            var user = await userService.GetByUidAsync(uid);
+            if (user is not null) users.Add(user);
+        }
+        return Ok(users);
+    }
+
     /// <summary>
     /// Update user profile (own user only)
     /// </summary>

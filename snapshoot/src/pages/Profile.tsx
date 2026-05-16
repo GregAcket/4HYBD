@@ -42,12 +42,18 @@ import useProfile from "@/hooks/profile/useProfile";
 import useMyStories from "@/hooks/story/useMyStories";
 import useDeleteStory from "@/hooks/story/useDeleteStory";
 import useStoryViewer from "@/hooks/story/useStoryViewer";
+import useReverseGeocode from "@/hooks/useReverseGeocode";
 import useUserStore from "@/store/useUserStore";
 import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
 import ApiService from "@/services/api/ApiService";
-import { STORIES_DELETE_SUCCESS_MESSAGE, USER_DELETE_SUCCESS_MESSAGE } from "@/lib/constants/success.constants";
+import useStoryCreationStore from "@/store/useStoryCreationStore";
+import useGeolocationConsentStore from "@/store/useGeolocationConsentStore";
+import {
+  STORIES_DELETE_SUCCESS_MESSAGE,
+  USER_DELETE_SUCCESS_MESSAGE,
+} from "@/lib/constants/success.constants";
 import type { UpdateUserPayload } from "@/lib/types/user";
 import "./Profile.css";
 import "./RegisterPage.css";
@@ -55,11 +61,21 @@ import "./RegisterPage.css";
 const Profile: React.FC = () => {
   const history = useHistory();
   const { profile, loading } = useProfile();
+  const openCreation = useStoryCreationStore((s) => s.open);
+  const geoConsent = useGeolocationConsentStore((s) => s.consent);
+  const promptGeoConsent = useGeolocationConsentStore(
+    (s) => s.promptForConsent,
+  );
   const updateProfile = useUserStore((s) => s.updateProfile);
   const queryClient = useQueryClient();
   const { data: myStories, isLoading: storiesLoading } = useMyStories();
-  const { group: viewerGroup, openGroup, close: closeViewer } = useStoryViewer();
+  const {
+    group: viewerGroup,
+    openGroup,
+    close: closeViewer,
+  } = useStoryViewer();
   const { mutate: deleteStory } = useDeleteStory();
+  const { reverseGeocode } = useReverseGeocode();
 
   const [showDeleteStoriesAlert, setShowDeleteStoriesAlert] = useState(false);
   const [showDeleteAccountAlert, setShowDeleteAccountAlert] = useState(false);
@@ -83,7 +99,10 @@ const Profile: React.FC = () => {
     if (res === STORIES_DELETE_SUCCESS_MESSAGE) {
       queryClient.invalidateQueries({ queryKey: ["stories", "user", userId] });
     }
-    setToast({ message: res.title, color: res === STORIES_DELETE_SUCCESS_MESSAGE ? "success" : "danger" });
+    setToast({
+      message: res.title,
+      color: res === STORIES_DELETE_SUCCESS_MESSAGE ? "success" : "danger",
+    });
   };
 
   const handleDeleteAccount = async () => {
@@ -125,32 +144,42 @@ const Profile: React.FC = () => {
       const url = await uploadMedia(blob, mimeType);
       const success = await updateProfile({ avatarUrl: url });
       setToast({
-        message: success ? "Photo de profil mise à jour" : "Erreur lors de la mise à jour",
+        message: success
+          ? "Photo de profil mise à jour"
+          : "Erreur lors de la mise à jour",
         color: success ? "success" : "danger",
       });
     } catch (e) {
       console.error("[Avatar] error:", e);
-      setToast({ message: "Impossible de mettre à jour la photo", color: "danger" });
+      setToast({
+        message: "Impossible de mettre à jour la photo",
+        color: "danger",
+      });
     } finally {
       setUpdating(false);
     }
   };
 
   const handleLocationUpdate = async () => {
+    if (geoConsent !== "granted") {
+      promptGeoConsent();
+      return;
+    }
     try {
       setUpdating(true);
       await Geolocation.requestPermissions();
-      const { coords } = await Geolocation.getCurrentPosition({ timeout: 10000 });
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`,
-        { headers: { "Accept-Language": "fr", "User-Agent": "Snapshoot/1.0" } },
+      const { coords } = await Geolocation.getCurrentPosition({
+        timeout: 10000,
+      });
+      const { location } = await reverseGeocode(
+        coords.latitude,
+        coords.longitude,
       );
-      const data = await res.json();
-      const addr = data.address ?? {};
-      const city = addr.city || addr.town || addr.village || addr.county || "";
-      const country = addr.country || "";
-      const location = [city, country].filter(Boolean).join(", ") || data.display_name;
-      const success = await updateProfile({ location });
+      const success = await updateProfile({
+        location,
+        lat: coords.latitude,
+        lng: coords.longitude,
+      });
       setToast({
         message: success
           ? `Localisation mise à jour : ${location}`
@@ -158,7 +187,10 @@ const Profile: React.FC = () => {
         color: success ? "success" : "danger",
       });
     } catch {
-      setToast({ message: "Impossible de récupérer la localisation", color: "danger" });
+      setToast({
+        message: "Impossible de récupérer la localisation",
+        color: "danger",
+      });
     } finally {
       setUpdating(false);
     }
@@ -174,7 +206,8 @@ const Profile: React.FC = () => {
 
   const handleEditSubmit = async () => {
     const payload: UpdateUserPayload = {};
-    if (editForm.pseudo !== (profile?.pseudo ?? "")) payload.pseudo = editForm.pseudo;
+    if (editForm.pseudo !== (profile?.pseudo ?? ""))
+      payload.pseudo = editForm.pseudo;
     if (editForm.bio !== (profile?.bio ?? "")) payload.bio = editForm.bio;
     if (Object.keys(payload).length === 0) {
       setShowEditModal(false);
@@ -198,38 +231,57 @@ const Profile: React.FC = () => {
     stories: (myStories ?? [])
       .slice(startIdx)
       .concat((myStories ?? []).slice(0, startIdx))
-      .map((s) => ({ ...s, author_avatar_url: profile?.avatarUrl ?? s.author_avatar_url })),
-  })
+      .map((s) => ({
+        ...s,
+        author_avatar_url: profile?.avatarUrl ?? s.author_avatar_url,
+      })),
+  });
 
   const renderMyStories = () => {
     if (storiesLoading) {
       return (
         <div className="profile-stories-scroll">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="profile-story-card-wrapper">
-              <IonSkeletonText animated style={{ borderRadius: 12, height: "173px" }} />
+            <div
+              key={i}
+              className="profile-story-card-wrapper"
+            >
+              <IonSkeletonText
+                animated
+                style={{ borderRadius: 12, height: "173px" }}
+              />
             </div>
           ))}
         </div>
-      )
+      );
     }
     if (myStories && myStories.length > 0) {
       return (
         <div className="profile-stories-scroll">
           {myStories.map((story, idx) => (
-            <div key={story.id} className="profile-story-card-wrapper">
+            <div
+              key={story.id}
+              className="profile-story-card-wrapper"
+            >
               <SmallStoryCard
-                story={{ ...story, author_avatar_url: profile?.avatarUrl ?? story.author_avatar_url }}
+                story={{
+                  ...story,
+                  author_avatar_url:
+                    profile?.avatarUrl ?? story.author_avatar_url,
+                }}
                 onClick={() => openGroup(buildStoryGroup(idx))}
               />
             </div>
           ))}
         </div>
-      )
+      );
     }
     return (
       <div className="profile-stories-card">
-        <IonIcon icon={cameraOutline} className="profile-stories-empty-icon" />
+        <IonIcon
+          icon={cameraOutline}
+          className="profile-stories-empty-icon"
+        />
         <p className="profile-stories-empty-text">No snaps yet</p>
         <IonButton
           className="register-btn"
@@ -239,8 +291,8 @@ const Profile: React.FC = () => {
           Take a snap
         </IonButton>
       </div>
-    )
-  }
+    );
+  };
 
   const logoutAction = (
     <IonButton
@@ -255,8 +307,13 @@ const Profile: React.FC = () => {
 
   if (loading) {
     return (
-      <GeneralLayout title="Profile" actions={logoutAction}>
-        <div style={{ display: "flex", justifyContent: "center", paddingTop: 48 }}>
+      <GeneralLayout
+        title="Profile"
+        actions={logoutAction}
+      >
+        <div
+          style={{ display: "flex", justifyContent: "center", paddingTop: 48 }}
+        >
           <IonSpinner name="crescent" />
         </div>
       </GeneralLayout>
@@ -264,7 +321,10 @@ const Profile: React.FC = () => {
   }
 
   return (
-    <GeneralLayout title="Profile" actions={logoutAction}>
+    <GeneralLayout
+      title="Profile"
+      actions={logoutAction}
+    >
       {/* ── User card ── */}
       <div className="profile-card">
         <IonButton
@@ -280,7 +340,10 @@ const Profile: React.FC = () => {
           <div className="profile-avatar-wrapper">
             <IonAvatar className="profile-avatar">
               {profile?.avatarUrl ? (
-                <img src={profile.avatarUrl} alt="avatar" />
+                <img
+                  src={profile.avatarUrl}
+                  alt="avatar"
+                />
               ) : (
                 <div className="profile-avatar-placeholder">📷</div>
               )}
@@ -331,7 +394,9 @@ const Profile: React.FC = () => {
           <span className="profile-stat-label">Snaps</span>
         </div>
         <div className="profile-stat-card">
-          <span className="profile-stat-value">{profile?.friendsCount ?? 4}</span>
+          <span className="profile-stat-value">
+            {profile?.friendsCount ?? 4}
+          </span>
           <span className="profile-stat-label">Friends</span>
         </div>
         <div className="profile-stat-card">
@@ -345,7 +410,10 @@ const Profile: React.FC = () => {
         <IonIcon icon={appsOutline} />
         <span className="profile-section-title">My Stories</span>
         {myStories && myStories.length > 0 && (
-          <span className="profile-section-count" style={{ marginLeft: "auto" }}>
+          <span
+            className="profile-section-count"
+            style={{ marginLeft: "auto" }}
+          >
             {myStories.length}
           </span>
         )}
@@ -381,12 +449,18 @@ const Profile: React.FC = () => {
       </div>
 
       {/* ── Edit modal ── */}
-      <IonModal isOpen={showEditModal} onDidDismiss={() => setShowEditModal(false)}>
+      <IonModal
+        isOpen={showEditModal}
+        onDidDismiss={() => setShowEditModal(false)}
+      >
         <IonHeader>
           <IonToolbar className="profile-modal-toolbar">
             <IonTitle>Modifier le profil</IonTitle>
             <IonButtons slot="end">
-              <IonButton fill="clear" onClick={() => setShowEditModal(false)}>
+              <IonButton
+                fill="clear"
+                onClick={() => setShowEditModal(false)}
+              >
                 <IonIcon icon={closeOutline} />
               </IonButton>
             </IonButtons>

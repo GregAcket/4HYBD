@@ -35,7 +35,6 @@ export interface CreateStoryPayload {
   media_url: string
   media_type: 'image' | 'video'
   author_pseudo: string
-  author_avatar_url?: string | null
   caption?: string
   lat: number
   lng: number

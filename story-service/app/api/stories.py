@@ -16,12 +16,14 @@ router = APIRouter(prefix="/api/stories", tags=["stories"])
 
 
 def _to_out(story, view_count: int = 0) -> StoryOut:
-    return StoryOut(**story.to_dict(), view_count=view_count)
+    out = StoryOut(**story.to_dict(), view_count=view_count)
+    return StoryService.hydrate_avatars([out])[0]
 
 
 def _to_out_many(stories, service: "StoryService") -> list[StoryOut]:
     counts = service.count_views_bulk([s.id for s in stories])
-    return [_to_out(s, counts.get(s.id, 0)) for s in stories]
+    outs = [StoryOut(**s.to_dict(), view_count=counts.get(s.id, 0)) for s in stories]
+    return StoryService.hydrate_avatars(outs)
 
 
 # Feed routes are declared before /{story_id} to avoid path conflicts.
