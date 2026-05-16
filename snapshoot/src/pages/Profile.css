@@ -35,6 +35,10 @@
   height: 80px;
   border-radius: 25%;
   background: linear-gradient(135deg, #7c4dff 0%, #5c35cc 100%);
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .profile-avatar-badge {
@@ -49,11 +53,59 @@
   align-items: center;
   justify-content: center;
   border: 2px solid var(--color-secondary);
+  padding: 0;
+  cursor: pointer;
 }
 
 .profile-avatar-badge ion-icon {
   font-size: 12px;
   color: #ffffff;
+}
+
+.profile-meta-item--clickable {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ── Edit modal ──────────────────────────────────────────── */
+.profile-modal-toolbar {
+  --background: var(--color-secondary);
+  --color: var(--color-foreground);
+}
+
+.profile-modal-content {
+  --background: var(--color-background);
+}
+
+.profile-modal-fields {
+  padding: 24px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-modal-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-modal-input {
+  --background: var(--color-secondary);
+  --color: var(--color-foreground);
+  --placeholder-color: var(--color-muted-foreground);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  border-radius: 12px;
+}
+
+.profile-modal-save-btn {
+  margin: 20px 16px 0;
 }
 
 .profile-info {

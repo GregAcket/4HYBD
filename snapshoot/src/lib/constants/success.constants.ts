@@ -24,3 +24,8 @@ export const USER_UPDATE_SUCCESS_MESSAGE: Message = {
   title: "Profil mis à jour avec succès !",
   description: "",
 };
+
+export const USER_DELETE_SUCCESS_MESSAGE: Message = {
+  title: "Compte supprimé avec succès",
+  description: "",
+};
