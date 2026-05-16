@@ -1,44 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
+import {
+  openStreetMapFetch,
+  pickCity,
+  type OpenStreetMapResult,
+} from '@/services/openStreetMap/openStreetMap'
 import type { City } from '@/lib/constants/cities.constants'
 
-interface NominatimResult {
-  lat: string
-  lon: string
-  display_name: string
-  type: string
-  class: string
-  address?: {
-    city?: string
-    town?: string
-    village?: string
-    municipality?: string
-    hamlet?: string
-    county?: string
-    state?: string
-    region?: string
-    country?: string
-  }
-}
-
-
 const fetchCities = async (query: string): Promise<City[]> => {
-  const url = new URL('https://nominatim.openstreetmap.org/search')
-  url.searchParams.set('q', query)
-  url.searchParams.set('format', 'json')
-  url.searchParams.set('addressdetails', '1')
-  url.searchParams.set('limit', '5')
-  const res = await fetch(url.toString(), {
-    headers: { 'Accept-Language': 'en' },
+  const data = await openStreetMapFetch<OpenStreetMapResult[]>('search', {
+    q: query,
+    addressdetails: '1',
+    limit: '5',
   })
-  if (!res.ok) return []
-  const data: NominatimResult[] = await res.json()
+  if (!data) return []
 
   const seen = new Set<string>()
   const results: City[] = []
   for (const r of data) {
     const a = r.address ?? {}
-    const name =
-      a.city ?? a.town ?? a.village ?? a.municipality ?? a.hamlet ?? r.display_name.split(',')[0]
+    const name = pickCity(a) || r.display_name.split(',')[0]
     const region = a.state ?? a.region ?? a.county
     const label = [name, region, a.country].filter(Boolean).join(', ')
     if (seen.has(label)) continue

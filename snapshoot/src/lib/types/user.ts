@@ -17,6 +17,8 @@ export interface UserProfile {
   avatarUrl?: string
   bio?: string
   location?: string
+  lat?: number
+  lng?: number
   snapsCount?: number
   friendsCount?: number
   viewsCount?: number
@@ -26,5 +28,7 @@ export type UpdateUserPayload = {
   pseudo?: string
   bio?: string
   location?: string
+  lat?: number
+  lng?: number
   avatarUrl?: string
 }

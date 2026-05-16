@@ -35,6 +35,7 @@ import type { MediaResult } from "@capacitor/camera";
 import { Geolocation } from "@capacitor/geolocation";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 import useProfile from "@/hooks/profile/useProfile";
+import useReverseGeocode from "@/hooks/useReverseGeocode";
 import useUserStore from "@/store/useUserStore";
 import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
@@ -51,6 +52,7 @@ const Profile: React.FC = () => {
   const { profile, loading } = useProfile();
   const openCreation = useStoryCreationStore((s) => s.open);
   const updateProfile = useUserStore((s) => s.updateProfile);
+  const { reverseGeocode } = useReverseGeocode();
 
   const [showDeleteStoriesAlert, setShowDeleteStoriesAlert] = useState(false);
   const [showDeleteAccountAlert, setShowDeleteAccountAlert] = useState(false);
@@ -132,16 +134,12 @@ const Profile: React.FC = () => {
       setUpdating(true);
       await Geolocation.requestPermissions();
       const { coords } = await Geolocation.getCurrentPosition({ timeout: 10000 });
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${coords.latitude}&lon=${coords.longitude}&format=json`,
-        { headers: { "Accept-Language": "fr", "User-Agent": "Snapshoot/1.0" } },
-      );
-      const data = await res.json();
-      const addr = data.address ?? {};
-      const city = addr.city || addr.town || addr.village || addr.county || "";
-      const country = addr.country || "";
-      const location = [city, country].filter(Boolean).join(", ") || data.display_name;
-      const success = await updateProfile({ location });
+      const { location } = await reverseGeocode(coords.latitude, coords.longitude);
+      const success = await updateProfile({
+        location,
+        lat: coords.latitude,
+        lng: coords.longitude,
+      });
       setToast({
         message: success
           ? `Localisation mise à jour : ${location}`

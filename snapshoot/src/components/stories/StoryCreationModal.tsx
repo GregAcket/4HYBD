@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import {
   IonModal,
   IonHeader,
@@ -11,25 +11,14 @@ import {
   IonFooter,
   IonTextarea,
   IonSpinner,
-  IonAlert,
 } from '@ionic/react'
 import { arrowBackOutline } from 'ionicons/icons'
-import { Geolocation } from '@capacitor/geolocation'
 import useStoryCreationStore from '@/store/useStoryCreationStore'
 import useCurrentUser from '@/hooks/user/useCurrentUser'
 import useCreateStory from '@/hooks/story/useCreateStory'
 import { uploadMedia } from '@/services/media/mediaService'
 import CameraCapture from './CameraCapture'
 import './StoryCreationModal.css'
-
-async function getCurrentPosition(): Promise<{ lat: number; lng: number } | null> {
-  try {
-    const pos = await Geolocation.getCurrentPosition({ timeout: 10_000 })
-    return { lat: pos.coords.latitude, lng: pos.coords.longitude }
-  } catch {
-    return null
-  }
-}
 
 // ------------------------------------------------------------------ //
 //  Preview + caption screen                                           //
@@ -38,7 +27,6 @@ async function getCurrentPosition(): Promise<{ lat: number; lng: number } | null
 const PreviewScreen: React.FC = () => {
   const capturedMedia = useStoryCreationStore((s) => s.capturedMedia)
   const caption = useStoryCreationStore((s) => s.caption)
-  const location = useStoryCreationStore((s) => s.location)
   const setCaption = useStoryCreationStore((s) => s.setCaption)
   const reset = useStoryCreationStore((s) => s.reset)
 
@@ -58,8 +46,8 @@ const PreviewScreen: React.FC = () => {
         media_url: mediaUrl,
         media_type: mediaType,
         caption: caption || undefined,
-        lat: location?.lat ?? 0,
-        lng: location?.lng ?? 0,
+        lat: currentUser?.lat ?? 0,
+        lng: currentUser?.lng ?? 0,
         author_pseudo: currentUser?.pseudo ?? 'Unknown',
       },
       { onSuccess: reset, onError: reset },
@@ -111,19 +99,8 @@ const StoryCreationModal: React.FC = () => {
   const capturedMedia = useStoryCreationStore((s) => s.capturedMedia)
   const close = useStoryCreationStore((s) => s.close)
   const reset = useStoryCreationStore((s) => s.reset)
-  const setLocation = useStoryCreationStore((s) => s.setLocation)
 
   const modal = useRef<HTMLIonModalElement>(null)
-  const [showConsentAlert, setShowConsentAlert] = useState(false)
-  const consentAsked = useRef(false)
-
-  useEffect(() => {
-    if (isOpen && !consentAsked.current) {
-      consentAsked.current = true
-      setShowConsentAlert(true)
-    }
-    if (!isOpen) consentAsked.current = false
-  }, [isOpen])
 
   const handleBack = () => {
     if (capturedMedia) {
@@ -135,23 +112,6 @@ const StoryCreationModal: React.FC = () => {
 
   return (
     <IonModal ref={modal} isOpen={isOpen} onDidDismiss={reset}>
-      <IonAlert
-        isOpen={showConsentAlert}
-        header="Utiliser votre position ?"
-        message="Snapshoot souhaite associer votre position à cette story pour afficher la ville. Votre localisation exacte n'est jamais partagée publiquement."
-        buttons={[
-          { text: 'Refuser', role: 'cancel', handler: () => setShowConsentAlert(false) },
-          {
-            text: 'Autoriser',
-            role: 'confirm',
-            handler: () => {
-              setShowConsentAlert(false)
-              getCurrentPosition().then((loc) => { if (loc) setLocation(loc) })
-            },
-          },
-        ]}
-      />
-
       {capturedMedia ? (
         <>
           <IonHeader>
