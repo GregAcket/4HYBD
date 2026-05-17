@@ -1,4 +1,5 @@
-import { IonContent, IonHeader, IonPage, IonText, IonTitle, IonToolbar } from '@ionic/react';
+import { IonButton, IonContent, IonHeader, IonIcon, IonPage, IonText, IonTitle, IonToolbar } from '@ionic/react';
+import { arrowBackOutline } from 'ionicons/icons';
 import './GeneralLayout.css';
 
 type GeneralLayoutProps = {
@@ -6,14 +7,24 @@ type GeneralLayoutProps = {
     title: string;
     subtitle?: string;
     actions?: React.ReactNode;
+    onBack?: () => void;
 };
 
-const GeneralLayout = ({ children, title, subtitle, actions }: GeneralLayoutProps) => {
+const GeneralLayout = ({ children, title, subtitle, actions, onBack }: GeneralLayoutProps) => {
     return (
         <IonPage className="page">
             <IonHeader className="page-header" mode="ios">
                 <IonToolbar className="page-toolbar">
                     <div className="page-header-row">
+                        {onBack && (
+                            <IonButton
+                                fill="clear"
+                                className="page-header-back"
+                                onClick={onBack}
+                            >
+                                <IonIcon icon={arrowBackOutline} slot="icon-only" />
+                            </IonButton>
+                        )}
                         <div className="page-header-text">
                             <IonTitle className="page-title">{title}</IonTitle>
                             {subtitle && (
