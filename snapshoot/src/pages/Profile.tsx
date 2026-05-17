@@ -378,12 +378,16 @@ const Profile: React.FC = () => {
           <span className="profile-stat-value">{profile?.snapsCount ?? 0}</span>
           <span className="profile-stat-label">Snaps</span>
         </div>
-        <div className="profile-stat-card">
+        <button
+          className="profile-stat-card"
+          onClick={() => history.push('/friends')}
+          style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+        >
           <span className="profile-stat-value">
             {profile?.friendsCount ?? 4}
           </span>
           <span className="profile-stat-label">Friends</span>
-        </div>
+        </button>
         <div className="profile-stat-card">
           <span className="profile-stat-value">{profile?.viewsCount ?? 0}</span>
           <span className="profile-stat-label">Views</span>

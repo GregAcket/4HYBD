@@ -13,6 +13,7 @@ import Home from './pages/Home';
 import Messages from './pages/Messages';
 import Discover from './pages/Discover';
 import Profile from './pages/Profile';
+import Friends from './pages/Friends';
 import TabMenu from './components/tab-menu/TabMenu';
 import ProtectedRoute from './components/ProtectedRoute';
 import PermissionsSetup from './components/PermissionsSetup';
@@ -43,6 +44,13 @@ const App: React.FC = () => {
           {/* Auth routes */}
           <Route exact path="/register" component={RegisterPage} />
           <Route exact path="/login" component={LoginPage} />
+
+          {/* Protected sub-pages */}
+          <Route exact path="/friends">
+            <ProtectedRoute>
+              <Friends />
+            </ProtectedRoute>
+          </Route>
 
           {/* Protected tabs */}
           <Route path="/tabs">

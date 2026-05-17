@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { IonButton, IonIcon } from "@ionic/react";
+import { addOutline } from "ionicons/icons";
+import { useHistory } from "react-router-dom";
+
+import { useState } from "react";
 import {
   IonContent,
   IonHeader,
@@ -14,63 +18,83 @@ import {
   IonButtons,
   IonButton,
   IonIcon,
-} from '@ionic/react'
-import { addOutline } from 'ionicons/icons'
-import useConversations, { type EnrichedConversation } from '@/hooks/messaging/useConversations'
-import ConversationItem from '@/components/messaging/ConversationItem'
-import ConversationView from '@/components/messaging/ConversationView'
-import './Messages.css'
+} from "@ionic/react";
+import { addOutline } from "ionicons/icons";
+import useConversations, {
+  type EnrichedConversation,
+} from "@/hooks/messaging/useConversations";
+import ConversationItem from "@/components/messaging/ConversationItem";
+import ConversationView from "@/components/messaging/ConversationView";
+import "./Messages.css";
+import ExploreContainer from "../components/ExploreContainer";
+import GeneralLayout from "../components/general-layout/GeneralLayout";
 
-type Tab = 'all' | 'groups'
+type Tab = "all" | "groups";
 
 const Messages: React.FC = () => {
-  const [tab, setTab] = useState<Tab>('all')
-  const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState<EnrichedConversation | null>(null)
+  const history = useHistory();
 
-  const { data: conversations = [], isLoading, isError } = useConversations()
+  const [tab, setTab] = useState<Tab>("all");
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<EnrichedConversation | null>(null);
+
+  const { data: conversations = [], isLoading, isError } = useConversations();
 
   const filtered = conversations.filter((c) => {
-    const matchesTab = tab === 'all' || (tab === 'groups' && c.isGroup)
-    const matchesSearch = c.displayName.toLowerCase().includes(search.toLowerCase())
-    return matchesTab && matchesSearch
-  })
+    const matchesTab = tab === "all" || (tab === "groups" && c.isGroup);
+    const matchesSearch = c.displayName
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    return matchesTab && matchesSearch;
+  });
 
   if (selected) {
-    return <ConversationView conversation={selected} onBack={() => setSelected(null)} />
+    return (
+      <ConversationView
+        conversation={selected}
+        onBack={() => setSelected(null)}
+      />
+    );
   }
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>Messages</IonTitle>
-          <IonButtons slot="end">
-            <IonButton fill="clear">
-              <IonIcon icon={addOutline} />
-            </IonButton>
-          </IonButtons>
-        </IonToolbar>
-        <IonToolbar>
-          <IonSearchbar
-            value={search}
-            onIonInput={(e) => setSearch(e.detail.value ?? '')}
-            placeholder="Search conversations..."
-            debounce={200}
+    <GeneralLayout
+      title="Messages"
+      actions={
+        <IonButton
+          fill="clear"
+          size="default"
+          onClick={() => history.push("/friends")}
+          className="home-action-button"
+        >
+          <IonIcon
+            icon={addOutline}
+            slot="icon-only"
           />
-        </IonToolbar>
-        <IonToolbar>
-          <IonSegment value={tab} onIonChange={(e) => setTab(e.detail.value as Tab)}>
-            <IonSegmentButton value="all">
-              <IonLabel>All</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value="groups">
-              <IonLabel>Groups</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        </IonToolbar>
-      </IonHeader>
-
+        </IonButton>
+      }
+    >
+      <IonToolbar>
+        <IonSearchbar
+          value={search}
+          onIonInput={(e) => setSearch(e.detail.value ?? "")}
+          placeholder="Search conversations..."
+          debounce={200}
+        />
+      </IonToolbar>
+      <IonToolbar>
+        <IonSegment
+          value={tab}
+          onIonChange={(e) => setTab(e.detail.value as Tab)}
+        >
+          <IonSegmentButton value="all">
+            <IonLabel>All</IonLabel>
+          </IonSegmentButton>
+          <IonSegmentButton value="groups">
+            <IonLabel>Groups</IonLabel>
+          </IonSegmentButton>
+        </IonSegment>
+      </IonToolbar>
       <IonContent>
         {isLoading && (
           <div className="messages__loading">
@@ -100,8 +124,8 @@ const Messages: React.FC = () => {
           ))}
         </div>
       </IonContent>
-    </IonPage>
-  )
-}
+    </GeneralLayout>
+  );
+};
 
-export default Messages
+export default Messages;
