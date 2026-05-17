@@ -1,12 +1,8 @@
-import { IonButton, IonIcon } from "@ionic/react";
 import { addOutline } from "ionicons/icons";
 import { useHistory } from "react-router-dom";
-
 import { useState } from "react";
 import {
   IonContent,
-  IonHeader,
-  IonPage,
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
@@ -14,19 +10,15 @@ import {
   IonSpinner,
   IonText,
   IonToolbar,
-  IonTitle,
-  IonButtons,
   IonButton,
   IonIcon,
 } from "@ionic/react";
-import { addOutline } from "ionicons/icons";
 import useConversations, {
   type EnrichedConversation,
 } from "@/hooks/messaging/useConversations";
 import ConversationItem from "@/components/messaging/ConversationItem";
 import ConversationView from "@/components/messaging/ConversationView";
 import "./Messages.css";
-import ExploreContainer from "../components/ExploreContainer";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 
 type Tab = "all" | "groups";
