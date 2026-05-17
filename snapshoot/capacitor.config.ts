@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     androidScheme: "http",
     cleartext: true,
     // Emulator live-reload — décommenter url si commenté se lance sur téléphone
-    url: "http://10.0.2.2:5173",
+    // url: "http://10.0.2.2:5173",
   },
 };
 
