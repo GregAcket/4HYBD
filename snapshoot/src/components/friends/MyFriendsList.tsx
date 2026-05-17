@@ -90,16 +90,14 @@ const MyFriendsList: React.FC<MyFriendsListProps> = ({
               )}
 
               {!isPending && (
-                <IonButton fill="clear" shape="round" className="friends__icon-btn">
+                <IonButton shape="round" className="friends__icon-btn">
                   <IonIcon icon={chatbubbleOutline} slot="icon-only" />
                 </IonButton>
               )}
 
               <IonButton
-                fill="clear"
                 shape="round"
-                color="danger"
-                className="friends__icon-btn"
+                className="friends__icon-btn friends__icon-btn--danger"
                 disabled={removingId === user.uid}
                 onClick={() => onRemove(user.uid)}
               >

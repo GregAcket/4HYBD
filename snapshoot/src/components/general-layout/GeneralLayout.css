@@ -9,6 +9,10 @@
     --padding-end: 16px;
 }
 
+.page-header {
+    box-shadow: none;
+}
+
 .page-header::after {
     display: none;
 }
@@ -33,6 +37,7 @@
 }
 
 .page-header-back {
+    --color: var(--color-foreground);
     --padding-start: 0;
     --padding-end: 0;
     margin: 0;

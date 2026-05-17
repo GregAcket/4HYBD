@@ -37,16 +37,14 @@ const AddFriendsList: React.FC<AddFriendsListProps> = ({
 
     <div className="friends__chips">
       <IonChip
-        outline={field !== 'username'}
-        color={field === 'username' ? 'primary' : 'medium'}
+        className={field === 'username' ? 'friends__chip--active' : ''}
         onClick={() => onFieldChange('username')}
       >
         <IonIcon icon={pricetagOutline} />
         <IonLabel>username</IonLabel>
       </IonChip>
       <IonChip
-        outline={field !== 'email'}
-        color={field === 'email' ? 'primary' : 'medium'}
+        className={field === 'email' ? 'friends__chip--active' : ''}
         onClick={() => onFieldChange('email')}
       >
         <IonIcon icon={atOutline} />
