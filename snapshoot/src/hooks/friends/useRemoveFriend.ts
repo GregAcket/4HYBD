@@ -9,6 +9,8 @@ const useRemoveFriend = () => {
     mutationFn: (contactId: string) => ContactService.remove(contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CONTACTS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['stories', 'recent'] })
+      queryClient.invalidateQueries({ queryKey: ['stories', 'contacts'] })
     },
   })
 }
