@@ -25,7 +25,9 @@ const useNearbyStories = ({ lat, lng, radiusKm = 30, search = null, enabled = tr
       })
       return res.data
     },
+    staleTime: 1000 * 60, // 1 minute
   })
+  
 }
 
 export default useNearbyStories

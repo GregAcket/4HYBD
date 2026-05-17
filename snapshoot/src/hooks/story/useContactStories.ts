@@ -15,6 +15,7 @@ const useContactStories = () => {
     },
     initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage.next_skip ?? undefined,
+    staleTime: 1000 * 60, // 1 minute
   })
 }
 
