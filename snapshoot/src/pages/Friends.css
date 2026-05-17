@@ -72,6 +72,18 @@
     border-radius: 999px;
 }
 
+.friends__request {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.friends__request-label {
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+    margin-right: 4px;
+}
+
 .friends__icon-btn {
     --padding-start: 8px;
     --padding-end: 8px;

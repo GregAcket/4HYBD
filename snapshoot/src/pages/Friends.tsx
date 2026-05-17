@@ -9,6 +9,7 @@ import useFriends from '@/hooks/friends/useFriends'
 import useUserSearch, { type SearchField } from '@/hooks/friends/useUserSearch'
 import useAddFriend from '@/hooks/friends/useAddFriend'
 import useRemoveFriend from '@/hooks/friends/useRemoveFriend'
+import useRespondFriendRequest, { type FriendRequestResponse } from '@/hooks/friends/useRespondFriendRequest'
 import './Friends.css'
 
 const Friends: React.FC = () => {
@@ -23,6 +24,7 @@ const Friends: React.FC = () => {
   const { results, loading: searching } = useUserSearch(addSearch, searchField)
   const { mutate: addFriend, isPending: adding, variables: addingId } = useAddFriend()
   const { mutate: removeFriend, isPending: removing, variables: removingId } = useRemoveFriend()
+  const { mutate: respondRequest, isPending: responding, variables: respondVars } = useRespondFriendRequest()
 
   const handleAdd = (uid: string) => {
     addFriend(uid, {
@@ -38,6 +40,16 @@ const Friends: React.FC = () => {
     })
   }
 
+  const handleRespond = (uid: string, response: FriendRequestResponse) => {
+    respondRequest({ requesterId: uid, response }, {
+      onSuccess: () => setToast({
+        message: response === 'Accepted' ? 'Friend request accepted' : 'Friend request declined',
+        color: 'success',
+      }),
+      onError: () => setToast({ message: 'Unable to update friend request', color: 'danger' }),
+    })
+  }
+
   return (
     <GeneralLayout title="Friends" onBack={() => history.goBack()}>
       <div className="friends">
@@ -50,7 +62,9 @@ const Friends: React.FC = () => {
             entries={entries}
             loading={loading}
             onRemove={handleRemove}
+            onRespond={handleRespond}
             removingId={removing ? removingId : undefined}
+            respondingId={responding ? respondVars?.requesterId : undefined}
           />
         ) : (
           <AddFriendsList
