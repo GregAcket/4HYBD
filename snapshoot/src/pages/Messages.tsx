@@ -15,6 +15,7 @@ const Messages: React.FC = () => {
           fill="clear"
           size="default"
           onClick={() => history.push('/friends')}
+          className='home-action-button'
         >
           <IonIcon icon={addOutline} slot="icon-only" />
         </IonButton>
