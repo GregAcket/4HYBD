@@ -4,8 +4,8 @@
     --color-selected: var(--color-foreground);
     --border: 0;
     border-top: 1px solid var(--color-border);
-    height: 64px;
-    padding: 4px 8px;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
 }
 
 .tab-menu-button {

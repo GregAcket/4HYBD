@@ -35,6 +35,10 @@ class ApiService {
     }
   }
 
+  public static getToken(): string | undefined {
+    return this._token
+  }
+
   public static getUserId(): string | null {
     if (!this._token) return null
     try {

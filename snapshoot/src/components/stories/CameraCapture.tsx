@@ -17,8 +17,21 @@ type Mode = 'photo' | 'video'
 
 const MAX_VIDEO_MS = 30_000
 
-const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+interface CameraCaptureProps {
+  onClose: () => void
+  onCapture?: (media: CapturedMedia) => void
+}
+
+const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => {
   const setMedia = useStoryCreationStore((s) => s.setMedia)
+  const dispatchMedia = (media: CapturedMedia) => {
+    if (onCapture) {
+      onCapture(media)
+      onClose()
+    } else {
+      setMedia(media)
+    }
+  }
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -112,7 +125,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         blob,
         mimeType: 'image/jpeg',
       }
-      setMedia(captured)
+      dispatchMedia(captured)
     }, 'image/jpeg', 0.9)
   }
 
@@ -154,7 +167,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           blob,
           mimeType: type,
         }
-        setMedia(captured)
+        dispatchMedia(captured)
       }
       recorder.start()
       recorderRef.current = recorder
@@ -201,7 +214,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       const fallbackMime = first.type === MediaType.Video ? 'video/mp4' : 'image/jpeg'
       const response = await fetch(first.webPath)
       const blob = await response.blob()
-      setMedia({ webPath: first.webPath, blob, mimeType: blob.type || fallbackMime })
+      dispatchMedia({ webPath: first.webPath, blob, mimeType: blob.type || fallbackMime })
     } catch {
       // user cancelled or error — silent
     }
@@ -214,7 +227,7 @@ const CameraCapture: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     input.onchange = () => {
       const file = input.files?.[0]
       if (!file) return
-      setMedia({
+      dispatchMedia({
         webPath: URL.createObjectURL(file),
         blob: file,
         mimeType: file.type || 'video/mp4',

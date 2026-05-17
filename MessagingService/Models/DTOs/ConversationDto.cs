@@ -6,4 +6,5 @@ public class ConversationDto
     public string? Name { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<Guid> ParticipantIds { get; set; } = [];
+    public MessageDto? LastMessage { get; set; }
 }

@@ -1,0 +1,150 @@
+.conv-view__header-avatar {
+  width: 36px;
+  height: 36px;
+  margin: 0 8px;
+}
+
+.conv-view__header-placeholder,
+.conv-view__bubble-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 50%;
+}
+
+.conv-view__content {
+  --background: var(--ion-background-color);
+}
+
+.conv-view__loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+}
+
+.conv-view__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 8px;
+}
+
+.conv-view__bubble-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.conv-view__bubble-wrap--own {
+  flex-direction: row-reverse;
+}
+
+.conv-view__bubble-avatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.conv-view__bubble-placeholder {
+  font-size: 12px;
+}
+
+.conv-view__bubble {
+  max-width: 70%;
+  background: var(--ion-color-step-100);
+  border-radius: 18px 18px 18px 4px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conv-view__bubble--own {
+  background: var(--ion-color-primary);
+  border-radius: 18px 18px 4px 18px;
+  align-items: flex-end;
+}
+
+.conv-view__sender {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  margin-bottom: 2px;
+}
+
+.conv-view__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ion-text-color);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.conv-view__bubble--own .conv-view__text {
+  color: #fff;
+}
+
+.conv-view__media {
+  max-width: 200px;
+  border-radius: 10px;
+  display: block;
+}
+
+.conv-view__time {
+  font-size: 10px;
+  color: var(--ion-color-medium);
+  align-self: flex-end;
+}
+
+.conv-view__bubble--own .conv-view__time {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.conv-view__footer {
+  background: var(--ion-background-color);
+  border-top: 1px solid var(--ion-color-step-150);
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+}
+
+.conv-view__upload-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 6px;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+}
+
+.conv-view__upload-bar--error {
+  color: var(--ion-color-danger);
+}
+
+.conv-view__input-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--ion-color-step-100);
+  border-radius: 24px;
+  padding: 0 4px 0 4px;
+}
+
+.conv-view__attach-btn,
+.conv-view__send-btn {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  flex-shrink: 0;
+}
+
+.conv-view__input {
+  flex: 1;
+  --background: transparent;
+  --padding-start: 4px;
+  --padding-end: 0;
+  font-size: 15px;
+}

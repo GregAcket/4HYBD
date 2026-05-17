@@ -9,16 +9,34 @@ namespace Repositories.Repositories;
 public class ConversationRepository(MessagingContext context) : IConversationRepository
 {
     public async Task<IEnumerable<ConversationDto>> GetUserConversationsAsync(Guid userId)
-        => await context.Conversations
+    {
+        var conversations = await context.Conversations
             .Where(c => c.Participants.Any(p => p.UserId == userId))
             .Select(c => new ConversationDto
             {
                 Id = c.Id,
                 Name = c.Name,
                 CreatedAt = c.CreatedAt,
-                ParticipantIds = c.Participants.Select(p => p.UserId).ToList()
+                ParticipantIds = c.Participants.Select(p => p.UserId).ToList(),
+                LastMessage = c.Messages
+                    .OrderByDescending(m => m.CreatedAt)
+                    .Select(m => new MessageDto
+                    {
+                        Id = m.Id,
+                        ConversationId = m.ConversationId,
+                        SenderId = m.SenderId,
+                        Type = m.Type.ToString(),
+                        Content = m.Content,
+                        MediaUrl = m.MediaUrl,
+                        CreatedAt = m.CreatedAt,
+                        ReadBy = m.ReadReceipts.Select(r => r.UserId).ToList()
+                    })
+                    .FirstOrDefault()
             })
             .ToListAsync();
+
+        return conversations.OrderByDescending(c => c.LastMessage?.CreatedAt ?? c.CreatedAt);
+    }
 
     public async Task<ConversationDto?> GetByIdAsync(Guid conversationId, Guid userId)
         => await context.Conversations

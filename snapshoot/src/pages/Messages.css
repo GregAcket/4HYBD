@@ -1,0 +1,12 @@
+.messages__loading,
+.messages__empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 16px;
+}
+
+.messages__list {
+  display: flex;
+  flex-direction: column;
+}
