@@ -16,11 +16,11 @@ const FriendsTabs: React.FC<FriendsTabsProps> = ({ tab, onChange, friendsCount }
     className="friends__tabs"
     mode="ios"
   >
-    <IonSegmentButton value="my">
+    <IonSegmentButton value="my" layout="icon-start">
       <IonIcon icon={peopleOutline} />
       <IonLabel>My Friends ({friendsCount})</IonLabel>
     </IonSegmentButton>
-    <IonSegmentButton value="add">
+    <IonSegmentButton value="add" layout="icon-start">
       <IonIcon icon={personAddOutline} />
       <IonLabel>Add Friends</IonLabel>
     </IonSegmentButton>

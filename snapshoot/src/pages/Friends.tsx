@@ -19,7 +19,7 @@ const Friends: React.FC = () => {
   const [searchField, setSearchField] = useState<SearchField>('username')
   const [toast, setToast] = useState<{ message: string; color: string } | null>(null)
 
-  const { friends, total, loading } = useFriends(friendsSearch)
+  const { entries, total, loading } = useFriends(friendsSearch)
   const { results, loading: searching } = useUserSearch(addSearch, searchField)
   const { mutate: addFriend, isPending: adding, variables: addingId } = useAddFriend()
   const { mutate: removeFriend, isPending: removing, variables: removingId } = useRemoveFriend()
@@ -47,7 +47,7 @@ const Friends: React.FC = () => {
           <MyFriendsList
             search={friendsSearch}
             onSearchChange={setFriendsSearch}
-            friends={friends}
+            entries={entries}
             loading={loading}
             onRemove={handleRemove}
             removingId={removing ? removingId : undefined}

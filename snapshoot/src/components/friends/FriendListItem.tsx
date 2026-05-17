@@ -10,11 +10,10 @@ interface FriendListItemProps {
 }
 
 const FriendListItem: React.FC<FriendListItemProps> = ({ user, subtitle, actions }) => (
-  <IonItem className="friend-item" lines="none" mode="md">
+  <IonItem className="friend-item" lines="none">
     <StoryAvatar avatarUrl={user.avatarUrl} className="friend-item__avatar" />
     <IonLabel className="friend-item__label">
-      <h3 className="friend-item__name">{user.pseudo}</h3>
-      <p className="friend-item__handle">@{user.pseudo}</p>
+      <h3 className="friend-item__name">@{user.pseudo}</h3>
       {subtitle && <p className="friend-item__sub">{subtitle}</p>}
     </IonLabel>
     <div slot="end" className="friend-item__actions">

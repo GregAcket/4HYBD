@@ -1,12 +1,12 @@
-import { IonButton, IonIcon, IonSearchbar, IonSpinner } from '@ionic/react'
+import { IonBadge, IonButton, IonIcon, IonSearchbar, IonSpinner } from '@ionic/react'
 import { chatbubbleOutline, personRemoveOutline } from 'ionicons/icons'
 import FriendListItem from './FriendListItem'
-import type { UserProfile } from '@/lib/types/user'
+import type { FriendEntry } from '@/hooks/friends/useFriends'
 
 interface MyFriendsListProps {
   search: string
   onSearchChange: (value: string) => void
-  friends: UserProfile[]
+  entries: FriendEntry[]
   loading: boolean
   onRemove: (uid: string) => void
   removingId?: string
@@ -15,7 +15,7 @@ interface MyFriendsListProps {
 const MyFriendsList: React.FC<MyFriendsListProps> = ({
   search,
   onSearchChange,
-  friends,
+  entries,
   loading,
   onRemove,
   removingId,
@@ -36,34 +36,43 @@ const MyFriendsList: React.FC<MyFriendsListProps> = ({
       </div>
     )}
 
-    {!loading && friends.length === 0 && (
+    {!loading && entries.length === 0 && (
       <p className="friends__empty">No friends yet.</p>
     )}
 
-    {!loading && friends.map((u) => (
-      <FriendListItem
-        key={u.uid}
-        user={u}
-        subtitle={u.email}
-        actions={
-          <>
-            <IonButton fill="clear" shape="round" className="friends__icon-btn">
-              <IonIcon icon={chatbubbleOutline} slot="icon-only" />
-            </IonButton>
-            <IonButton
-              fill="clear"
-              shape="round"
-              color="danger"
-              className="friends__icon-btn"
-              disabled={removingId === u.uid}
-              onClick={() => onRemove(u.uid)}
-            >
-              <IonIcon icon={personRemoveOutline} slot="icon-only" />
-            </IonButton>
-          </>
-        }
-      />
-    ))}
+    {!loading && entries.map(({ user, status, incoming }) => {
+      const isPending = status === 'Pending'
+      return (
+        <FriendListItem
+          key={user.uid}
+          user={user}
+          subtitle={user.email}
+          actions={
+            <>
+              {isPending ? (
+                <IonBadge color={incoming ? 'warning' : 'medium'} className="friends__badge">
+                  {incoming ? 'Pending · respond' : 'Pending'}
+                </IonBadge>
+              ) : (
+                <IonButton fill="clear" shape="round" className="friends__icon-btn">
+                  <IonIcon icon={chatbubbleOutline} slot="icon-only" />
+                </IonButton>
+              )}
+              <IonButton
+                fill="clear"
+                shape="round"
+                color="danger"
+                className="friends__icon-btn"
+                disabled={removingId === user.uid}
+                onClick={() => onRemove(user.uid)}
+              >
+                <IonIcon icon={personRemoveOutline} slot="icon-only" />
+              </IonButton>
+            </>
+          }
+        />
+      )
+    })}
   </>
 )
 

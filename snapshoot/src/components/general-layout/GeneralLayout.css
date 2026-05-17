@@ -27,9 +27,18 @@
 .page-header-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 12px;
     width: 100%;
+}
+
+.page-header-back {
+    --padding-start: 0;
+    --padding-end: 0;
+    margin: 0;
+    height: 32px;
+    min-width: 32px;
+    font-size: 22px;
 }
 
 .page-header-text {
@@ -65,5 +74,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-left: auto;
     flex-shrink: 0;
 }

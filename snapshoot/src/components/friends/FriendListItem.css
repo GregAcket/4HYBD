@@ -24,17 +24,10 @@
     color: var(--color-foreground);
 }
 
-.friend-item__handle {
+.friend-item__sub {
     margin: 2px 0 0;
     font-size: 13px;
     color: var(--color-muted-foreground);
-}
-
-.friend-item__sub {
-    margin: 1px 0 0;
-    font-size: 12px;
-    color: var(--color-muted-foreground);
-    opacity: 0.7;
 }
 
 .friend-item__actions {

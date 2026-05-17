@@ -15,11 +15,6 @@ interface AddFriendsListProps {
   addingId?: string
 }
 
-const placeholderByField: Record<SearchField, string> = {
-  username: 'Enter username...',
-  email: 'Enter email...',
-}
-
 const AddFriendsList: React.FC<AddFriendsListProps> = ({
   search,
   onSearchChange,
@@ -35,7 +30,7 @@ const AddFriendsList: React.FC<AddFriendsListProps> = ({
       className="friends__searchbar"
       mode="ios"
       value={search}
-      placeholder={placeholderByField[field]}
+      placeholder={field === 'email' ? 'Enter email...' : 'Enter username...'}
       onIonInput={(e) => onSearchChange(e.detail.value ?? '')}
       debounce={200}
     />
@@ -73,7 +68,7 @@ const AddFriendsList: React.FC<AddFriendsListProps> = ({
       <FriendListItem
         key={u.uid}
         user={u}
-        subtitle={field === 'username' ? u.pseudo : u.email}
+        subtitle={u.email}
         actions={
           <IonButton
             shape="round"
