@@ -8,6 +8,26 @@ namespace Repositories.Repositories;
 
 public class MessageRepository(MessagingContext context) : IMessageRepository
 {
+
+    public async Task<MessageDto?> GetMessageByUid(Guid uid)
+    {
+        return await context
+            .Messages
+            .Where(m => m.Id == uid)
+            .Select(m => new MessageDto
+            {
+                Id = m.Id,
+                ConversationId = m.ConversationId,
+                SenderId = m.SenderId,
+                Content = m.Content,
+                MediaUrl = m.MediaUrl,
+                CreatedAt = m.CreatedAt,
+                Type = m.Type.ToString()
+            })
+            .FirstOrDefaultAsync();
+
+    }
+
     public async Task<IEnumerable<MessageDto>> GetConversationMessagesAsync(Guid conversationId)
         => await context.Messages
             .Where(m => m.ConversationId == conversationId)
@@ -52,6 +72,9 @@ public class MessageRepository(MessagingContext context) : IMessageRepository
 
     public async Task<bool> MarkAsReadAsync(Guid messageId, Guid userId)
     {
+        var result = await GetMessageByUid(messageId);
+        if (result == null) return false;
+
         var alreadyRead = await context.MessageReadReceipts
             .AnyAsync(r => r.MessageId == messageId && r.UserId == userId);
         if (alreadyRead) return true;

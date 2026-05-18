@@ -23,11 +23,10 @@ public class UserRepository(UserContext context) : IUserRepository
             })
             .FirstOrDefaultAsync(u => u.Uid == uid);
 
-    public async Task<IEnumerable<UserDto>> GetByUidsAsync(IEnumerable<Guid> uids)
+    public async Task<IEnumerable<UserDto>> GetByUidsAsync(List<Guid> uids)
     {
-        var ids = uids.ToList();
         return await context.Users
-            .Where(u => ids.Contains(u.Uid))
+            .Where(u => uids.Contains(u.Uid))
             .Select(u => new UserDto
             {
                 Uid = u.Uid,

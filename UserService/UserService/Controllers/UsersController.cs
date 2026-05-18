@@ -65,36 +65,17 @@ public class UsersController(
     }
 
     /// <summary>
-    /// endpoint externe
+    /// récupère plusieurs utilisateurs en une requête
     /// </summary>
-    [AllowAnonymous]
-    [HttpGet("internal/{uid:guid}")]
-    [ProducesResponseType(typeof(UserDto), 200)]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> GetInternal(Guid uid)
-    {
-        var user = await userService.GetByUidAsync(uid);
-        return user is null ? NotFound() : Ok(user);
-    }
 
-    /// <summary>
-    /// récupère plusieurs utilisateurs en une requête (externe)
-    /// </summary>
-    [AllowAnonymous]
     [HttpGet("internal")]
     [ProducesResponseType(typeof(IEnumerable<UserDto>), 200)]
-    public async Task<IActionResult> GetInternalBatch([FromQuery] string ids)
+    public async Task<IActionResult> GetByUids([FromQuery] IEnumerable<Guid> ids)
     {
-        if (string.IsNullOrWhiteSpace(ids))
+        if (ids.Any())
             return Ok(Array.Empty<UserDto>());
 
-        var guids = ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(s => Guid.TryParse(s, out var g) ? g : (Guid?)null)
-            .Where(g => g.HasValue)
-            .Select(g => g!.Value)
-            .Distinct();
-
-        return Ok(await userService.GetByUidsAsync(guids));
+        return Ok(await userService.GetByUidsAsync(ids));
     }
 
     /// <summary>

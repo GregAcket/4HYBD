@@ -33,5 +33,6 @@ public class MessagingContext(DbContextOptions<MessagingContext> options) : DbCo
             .HasOne(m => m.Conversation)
             .WithMany(c => c.Messages)
             .HasForeignKey(m => m.ConversationId);
+
     }
 }
