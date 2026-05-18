@@ -73,7 +73,8 @@ namespace ApiGateway
                      policy
                      .WithOrigins(allowedOrigins)
                      .AllowAnyMethod()
-                     .AllowAnyHeader();
+                     .AllowAnyHeader()
+                     .AllowCredentials();
                  });
             });
 
@@ -135,6 +136,9 @@ namespace ApiGateway
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+
+            app.UseWebSockets();
 
             // Proxy middleware — intercepte toutes les requêtes et les redirige vers le bon service
             app.UseMiddleware<ReverseProxyMiddleware>();

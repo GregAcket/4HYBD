@@ -1,3 +1,4 @@
+using System.Net.WebSockets;
 using ApiGateway.Configuration;
 
 namespace ApiGateway.Middleware;
@@ -26,6 +27,12 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
         if (route.IsAuthRequired(context.Request.Method) && !(context.User.Identity?.IsAuthenticated ?? false))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        if (context.WebSockets.IsWebSocketRequest)
+        {
+            await ForwardWebSocketAsync(context, route.TargetUrl);
             return;
         }
 
@@ -103,5 +110,81 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
             context.Response.StatusCode = StatusCodes.Status502BadGateway;
             await context.Response.WriteAsync("Downstream service unavailable.");
         }
+    }
+
+    private static async Task ForwardWebSocketAsync(HttpContext context, string targetBaseUrl)
+    {
+        // Construire l'URI WebSocket cible (http→ws, https→wss)
+        var baseUri = new Uri(targetBaseUrl.TrimEnd('/'));
+        var wsScheme = baseUri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? "wss" : "ws";
+        var targetUri = new UriBuilder(wsScheme, baseUri.Host, baseUri.Port,
+            context.Request.Path, context.Request.QueryString.ToString()).Uri;
+
+        using var downstream = new ClientWebSocket();
+
+        // Copier les headers pertinents vers le downstream (exclure les headers de negotiation WS)
+        var skipWsHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Connection", "Upgrade", "Sec-WebSocket-Key", "Sec-WebSocket-Version",
+            "Sec-WebSocket-Extensions", "Sec-WebSocket-Accept", "Host"
+        };
+
+        foreach (var (key, value) in context.Request.Headers)
+        {
+            if (skipWsHeaders.Contains(key)) continue;
+            try { downstream.Options.SetRequestHeader(key, value.ToString()); }
+            catch { /* Certains headers système ne peuvent pas être définis */ }
+        }
+
+        try
+        {
+            await downstream.ConnectAsync(targetUri, context.RequestAborted);
+        }
+        catch (WebSocketException)
+        {
+            context.Response.StatusCode = StatusCodes.Status502BadGateway;
+            return;
+        }
+
+        using var client = await context.WebSockets.AcceptWebSocketAsync();
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+
+        var upstreamToDownstream = TunnelAsync(client, downstream, cts);
+        var downstreamToUpstream = TunnelAsync(downstream, client, cts);
+
+        await Task.WhenAny(upstreamToDownstream, downstreamToUpstream);
+        await cts.CancelAsync();
+        await Task.WhenAll(upstreamToDownstream, downstreamToUpstream);
+    }
+
+    private static async Task TunnelAsync(WebSocket source, WebSocket destination, CancellationTokenSource cts)
+    {
+        var buffer = new byte[8192];
+        try
+        {
+            while (source.State == WebSocketState.Open && destination.State == WebSocketState.Open)
+            {
+                var result = await source.ReceiveAsync(buffer, cts.Token);
+
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    if (destination.State == WebSocketState.Open)
+                        await destination.CloseOutputAsync(
+                            result.CloseStatus ?? WebSocketCloseStatus.NormalClosure,
+                            result.CloseStatusDescription,
+                            CancellationToken.None);
+                    return;
+                }
+
+                await destination.SendAsync(
+                    new ArraySegment<byte>(buffer, 0, result.Count),
+                    result.MessageType,
+                    result.EndOfMessage,
+                    cts.Token);
+            }
+        }
+        catch (OperationCanceledException) { /* tunnel annulé normalement */ }
+        catch (WebSocketException) { /* connexion fermée par l'un des côtés */ }
     }
 }
