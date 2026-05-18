@@ -24,6 +24,9 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public async Task<(bool Success, string? Error)> CreateAsync(CreateUserDto createUserDto)
     {
+
+        if (createUserDto.Uid == Guid.Empty) return (false, null);
+
         var existing = await userRepository.GetByEmailAsync(createUserDto.Email);
         if (existing is not null)
             return (false, "A user with this email already exists.");

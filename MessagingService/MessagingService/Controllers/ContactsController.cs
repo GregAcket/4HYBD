@@ -58,16 +58,6 @@ public class ContactsController(
         return NoContent();
     }
 
-    /// <summary>Endpoint interne — appelé par le story-service via le réseau Docker (sans JWT)</summary>
-    [AllowAnonymous]
-    [HttpGet("internal")]
-    [ProducesResponseType(typeof(IEnumerable<ContactDto>), 200)]
-    [ProducesResponseType(400)]
-    public async Task<IActionResult> GetContactsInternal([FromQuery] Guid userId)
-    {
-        if (userId == Guid.Empty) return BadRequest("userId is required");
-        return Ok(await contactService.GetContactsAsync(userId));
-    }
 
     /// <summary>Supprime un contact</summary>
     [HttpDelete("{contactId:guid}")]
