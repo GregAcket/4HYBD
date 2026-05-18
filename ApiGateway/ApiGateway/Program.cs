@@ -131,7 +131,7 @@ namespace ApiGateway
         {
             app.UseRateLimiter();
 
-            app.UseCors();
+            app.UseCors("MainPolicy");
 
             app.UseAuthentication();
             app.UseAuthorization();
