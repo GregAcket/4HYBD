@@ -59,6 +59,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   const handleSend = () => {
     const trimmed = text.trim()
     if (!trimmed) return
+    console.log('Sending message:', trimmed)
     sendMessage(conversation.id, trimmed, 'Text')
     setText('')
   }

@@ -19,7 +19,7 @@ export const SignalRProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!isAuthenticated) return
 
-    const connection = new signalR.HubConnectionBuilder()
+    const conn = new signalR.HubConnectionBuilder()
       .withUrl(HUB_URL, {
         accessTokenFactory: () => ApiService.getToken() ?? '',
       })
@@ -27,11 +27,17 @@ export const SignalRProvider = ({ children }: { children: ReactNode }) => {
       .configureLogging(signalR.LogLevel.Warning)
       .build()
 
-    connection.start().catch((err) => console.error('SignalR connection error:', err))
-    setConnection(connection)
+    let cancelled = false
+    conn
+      .start()
+      .then(() => {
+        if (!cancelled) setConnection(conn)
+      })
+      .catch((err) => console.error('SignalR connection error:', err))
 
     return () => {
-      connection.stop()
+      cancelled = true
+      conn.stop()
       setConnection(null)
     }
   }, [isAuthenticated])
