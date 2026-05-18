@@ -18,6 +18,7 @@ import TabMenu from './components/tab-menu/TabMenu';
 import ProtectedRoute from './components/ProtectedRoute';
 import PermissionsSetup from './components/PermissionsSetup';
 import useAuthStore from '@/store/useAuthStore';
+import useContactEvents from '@/hooks/messaging/useContactEvents';
 
 import '@ionic/react/css/core.css';
 import '@ionic/react/css/normalize.css';
@@ -36,6 +37,7 @@ setupIonicReact();
 
 const App: React.FC = () => {
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+  useContactEvents();
 
   return (
     <IonApp>

@@ -26,7 +26,7 @@ import {
 } from 'ionicons/icons'
 import ApiService from '@/services/api/ApiService'
 import useMessages from '@/hooks/messaging/useMessages'
-import useSignalR from '@/hooks/messaging/useSignalR'
+import useChatMessages from '@/hooks/messaging/useChatMessages'
 import { uploadMedia } from '@/services/messaging/messagingService'
 import CameraCapture from '@/components/stories/CameraCapture'
 import type { CapturedMedia } from '@/store/useStoryCreationStore'
@@ -50,7 +50,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
   const { data: messages = [], isLoading, addMessage } = useMessages(conversation.id)
-  const { sendMessage } = useSignalR(addMessage)
+  const { sendMessage } = useChatMessages(addMessage)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
