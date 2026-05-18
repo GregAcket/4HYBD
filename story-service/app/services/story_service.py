@@ -41,12 +41,14 @@ class StoryService:
         except GeocoderServiceError:
             return None
 
-    def _get_contact_ids(self, user_id: str) -> Set[str]:
-        url = settings.messaging_service_url.rstrip("/")
+    def _get_contact_ids(self, user_id: str, auth_token: Optional[str] = None) -> Set[str]:
+        url = settings.api_gateway_url.rstrip("/")
+        headers = {"Authorization": auth_token} if auth_token else {}
         try:
             resp = httpx.get(
                 f"{url}/api/contacts/internal",
                 params={"userId": user_id},
+                headers=headers,
                 timeout=3,
             )
             if resp.status_code != 200:
@@ -120,24 +122,26 @@ class StoryService:
     def count_views_bulk(self, story_ids: List[str]) -> dict:
         return self.repository.count_viewers_bulk(story_ids)
 
-    def get_feed(self, user_id: str, skip: int, limit: int) -> Tuple[List[Story], bool]:
+    def get_feed(
+        self, user_id: str, skip: int, limit: int, auth_token: Optional[str] = None
+    ) -> Tuple[List[Story], bool]:
         """Flat list of contact stories sorted by date desc (current user excluded)."""
-        contact_ids = self._get_contact_ids(user_id)
+        contact_ids = self._get_contact_ids(user_id, auth_token)
         all_stories, _ = self.repository.list_recent(0, 500)
         filtered = sorted(
             [s for s in all_stories if s.author_id in contact_ids],
             key=lambda s: s.created_at,
             reverse=True,
         )
-        page = filtered[skip: skip + limit + 1]
+        page = filtered[skip : skip + limit + 1]
         has_more = len(page) > limit
         return page[:limit], has_more
 
     def get_contact_feed(
-        self, user_id: str, skip: int, limit: int
+        self, user_id: str, skip: int, limit: int, auth_token: Optional[str] = None
     ) -> Tuple[List[ContactStoryGroup], bool]:
         """One entry per contact who has active stories, sorted by most recent story."""
-        contact_ids = self._get_contact_ids(user_id)
+        contact_ids = self._get_contact_ids(user_id, auth_token)
         groups: List[ContactStoryGroup] = []
         all_ids: List[str] = []
         contact_stories: List[Tuple[str, List[Story]]] = []
@@ -154,7 +158,7 @@ class StoryService:
         counts = self.repository.count_viewers_bulk(all_ids)
 
         author_ids = [cid for cid, _ in contact_stories]
-        profiles = user_lookup.get_many(author_ids)
+        profiles = user_lookup.get_many(author_ids, auth_token)
 
         for cid, stories in contact_stories:
             profile = profiles.get(cid) or {}
@@ -177,7 +181,7 @@ class StoryService:
                 )
             )
         groups.sort(key=lambda g: g.stories[0].created_at, reverse=True)
-        page = groups[skip: skip + limit + 1]
+        page = groups[skip : skip + limit + 1]
         has_more = len(page) > limit
         return page[:limit], has_more
 
@@ -187,9 +191,11 @@ class StoryService:
         return StoryOut(**story.to_dict(), view_count=view_count)
 
     @staticmethod
-    def hydrate_avatars(stories: List[StoryOut]) -> List[StoryOut]:
+    def hydrate_avatars(
+        stories: List[StoryOut], auth_token: Optional[str] = None
+    ) -> List[StoryOut]:
         """Remplit `author_avatar_url` sur une liste de StoryOut en interrogeant UserService."""
-        profiles = user_lookup.get_many(s.author_id for s in stories)
+        profiles = user_lookup.get_many((s.author_id for s in stories), auth_token)
         for s in stories:
             profile = profiles.get(s.author_id)
             if profile is not None:
