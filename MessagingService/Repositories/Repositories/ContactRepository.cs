@@ -37,9 +37,16 @@ public class ContactRepository(MessagingContext context) : IContactRepository
 
     public async Task<ContactDto> AddAsync(Guid userId, Guid contactId)
     {
+
+        var result = await GetAsync(userId, contactId);
+
+        if (result != null) return result;
+
         var contact = new Contact { UserId = userId, ContactId = contactId };
         context.Contacts.Add(contact);
+
         await context.SaveChangesAsync();
+
         return new ContactDto
         {
             Id = contact.Id,

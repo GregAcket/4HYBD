@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.core.deps import get_current_user, get_story_service
+from app.core.deps import get_auth_token, get_current_user, get_story_service
 from app.core.exceptions import NotStoryAuthor, StoryNotFound
 from app.schemas.story import (
     ContactFeedPage,
@@ -15,15 +15,17 @@ from app.services.story_service import StoryService
 router = APIRouter(prefix="/api/stories", tags=["stories"])
 
 
-def _to_out(story, view_count: int = 0) -> StoryOut:
+def _to_out(story, view_count: int = 0, auth_token: str | None = None) -> StoryOut:
     out = StoryOut(**story.to_dict(), view_count=view_count)
-    return StoryService.hydrate_avatars([out])[0]
+    return StoryService.hydrate_avatars([out], auth_token)[0]
 
 
-def _to_out_many(stories, service: "StoryService") -> list[StoryOut]:
+def _to_out_many(
+    stories, service: "StoryService", auth_token: str | None = None
+) -> list[StoryOut]:
     counts = service.count_views_bulk([s.id for s in stories])
     outs = [StoryOut(**s.to_dict(), view_count=counts.get(s.id, 0)) for s in stories]
-    return StoryService.hydrate_avatars(outs)
+    return StoryService.hydrate_avatars(outs, auth_token)
 
 
 @router.get("/feed", response_model=FeedPage)
@@ -32,10 +34,11 @@ def get_feed(
     limit: int = Query(10, ge=1, le=50),
     user_id: str = Depends(get_current_user),
     service: StoryService = Depends(get_story_service),
+    auth_token: str | None = Depends(get_auth_token),
 ):
-    stories, has_more = service.get_feed(user_id, skip, limit)
+    stories, has_more = service.get_feed(user_id, skip, limit, auth_token)
     return FeedPage(
-        stories=_to_out_many(stories, service),
+        stories=_to_out_many(stories, service, auth_token),
         next_skip=skip + limit if has_more else None,
     )
 
@@ -46,8 +49,9 @@ def get_contact_feed(
     limit: int = Query(20, ge=1, le=50),
     user_id: str = Depends(get_current_user),
     service: StoryService = Depends(get_story_service),
+    auth_token: str | None = Depends(get_auth_token),
 ):
-    groups, has_more = service.get_contact_feed(user_id, skip, limit)
+    groups, has_more = service.get_contact_feed(user_id, skip, limit, auth_token)
     return ContactFeedPage(
         authors=groups,
         next_skip=skip + limit if has_more else None,
@@ -59,8 +63,9 @@ def create_story(
     payload: StoryCreate,
     user_id: str = Depends(get_current_user),
     service: StoryService = Depends(get_story_service),
+    auth_token: str | None = Depends(get_auth_token),
 ):
-    return _to_out(service.create(user_id, payload), 0)
+    return _to_out(service.create(user_id, payload), 0, auth_token)
 
 
 @router.get("/nearby", response_model=StoryList)
@@ -70,9 +75,12 @@ def nearby_stories(
     radius_km: float = Query(5, gt=0, le=100),
     _user_id: str = Depends(get_current_user),
     service: StoryService = Depends(get_story_service),
+    auth_token: str | None = Depends(get_auth_token),
 ):
     stories = service.search_nearby(lat, lng, radius_km)
-    return StoryList(count=len(stories), stories=_to_out_many(stories, service))
+    return StoryList(
+        count=len(stories), stories=_to_out_many(stories, service, auth_token)
+    )
 
 
 @router.get("/{story_id}", response_model=StoryOut)
@@ -80,10 +88,11 @@ def get_story(
     story_id: str,
     _user_id: str = Depends(get_current_user),
     service: StoryService = Depends(get_story_service),
+    auth_token: str | None = Depends(get_auth_token),
 ):
     try:
         story = service.get(story_id)
-        return _to_out(story, service.count_views(story_id))
+        return _to_out(story, service.count_views(story_id), auth_token)
     except StoryNotFound:
         raise HTTPException(status_code=404, detail="story not found or expired")
 

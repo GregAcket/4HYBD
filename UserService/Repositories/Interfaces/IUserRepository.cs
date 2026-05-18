@@ -6,7 +6,7 @@ namespace Repositories.Interfaces;
 public interface IUserRepository
 {
     Task<UserDto?> GetByUidAsync(Guid uid);
-    Task<IEnumerable<UserDto>> GetByUidsAsync(IEnumerable<Guid> uids);
+    Task<IEnumerable<UserDto>> GetByUidsAsync(List<Guid> uids);
     Task<UserDto?> GetByEmailAsync(string email);
     Task<IEnumerable<UserDto>> GetAllAsync();
     Task AddAsync(User user);

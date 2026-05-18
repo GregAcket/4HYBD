@@ -11,13 +11,22 @@ public class UserService(IUserRepository userRepository) : IUserService
         => await userRepository.GetByUidAsync(uid);
 
     public async Task<IEnumerable<UserDto>> GetByUidsAsync(IEnumerable<Guid> uids)
-        => await userRepository.GetByUidsAsync(uids);
+    {
+
+        var result = uids.Distinct().ToList();
+
+        return await userRepository.GetByUidsAsync(result);
+
+    }
 
     public async Task<IEnumerable<UserDto>> GetAllAsync()
         => await userRepository.GetAllAsync();
 
     public async Task<(bool Success, string? Error)> CreateAsync(CreateUserDto createUserDto)
     {
+
+        if (createUserDto.Uid == Guid.Empty) return (false, null);
+
         var existing = await userRepository.GetByEmailAsync(createUserDto.Email);
         if (existing is not null)
             return (false, "A user with this email already exists.");

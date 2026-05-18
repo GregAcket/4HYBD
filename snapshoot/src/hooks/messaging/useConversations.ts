@@ -26,7 +26,8 @@ const useConversations = () => {
 
       const allIds = [...new Set(conversations.flatMap((c) => c.participantIds))]
       const res = await axiosInstance.get<UserProfile[]>('/api/users/internal', {
-        params: { ids: allIds.join(',') },
+        params: { ids: allIds },
+        paramsSerializer: { indexes: null },
       })
       const usersById = new Map(res.data.map((u) => [u.uid.toLowerCase(), u]))
 

@@ -34,7 +34,11 @@ class UserLookup:
             return None
         return entry
 
-    def get_many(self, user_ids: Iterable[str]) -> Dict[str, Dict[str, Optional[str]]]:
+    def get_many(
+        self,
+        user_ids: Iterable[str],
+        auth_token: Optional[str] = None,
+    ) -> Dict[str, Dict[str, Optional[str]]]:
         unique_ids = {uid for uid in user_ids if uid}
         result: Dict[str, Dict[str, Optional[str]]] = {}
         missing: List[str] = []
@@ -47,7 +51,7 @@ class UserLookup:
                 result[uid] = entry.data
 
         if missing:
-            fetched = self._fetch_batch(missing)
+            fetched = self._fetch_batch(missing, auth_token)
             for uid in missing:
                 data = fetched.get(uid)
                 self._put(uid, data)
@@ -56,14 +60,20 @@ class UserLookup:
 
         return result
 
-    def _fetch_batch(self, user_ids: List[str]) -> Dict[str, Dict[str, Optional[str]]]:
+    def _fetch_batch(
+        self,
+        user_ids: List[str],
+        auth_token: Optional[str] = None,
+    ) -> Dict[str, Dict[str, Optional[str]]]:
         if not user_ids:
             return {}
-        base = settings.user_service_url.rstrip("/")
+        base = settings.api_gateway_url.rstrip("/")
+        headers = {"Authorization": auth_token} if auth_token else {}
         try:
             resp = httpx.get(
                 f"{base}/api/users/internal",
-                params={"ids": ",".join(user_ids)},
+                params=[("ids", uid) for uid in user_ids],
+                headers=headers,
                 timeout=3,
             )
             if resp.status_code != 200:
