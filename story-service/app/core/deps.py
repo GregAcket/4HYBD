@@ -13,6 +13,10 @@ def get_current_user(x_user_id: Optional[str] = Header(None)) -> str:
     return x_user_id
 
 
+def get_auth_token(authorization: Optional[str] = Header(None)) -> Optional[str]:
+    return authorization
+
+
 def get_story_service() -> StoryService:
     repository = StoryRepository(redis_client)
     return StoryService(repository)
