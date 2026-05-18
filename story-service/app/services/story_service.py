@@ -41,13 +41,14 @@ class StoryService:
         except GeocoderServiceError:
             return None
 
-    def _get_contact_ids(self, user_id: str, auth_token: Optional[str] = None) -> Set[str]:
+    def _get_contact_ids(
+        self, user_id: str, auth_token: Optional[str] = None
+    ) -> Set[str]:
         url = settings.api_gateway_url.rstrip("/")
         headers = {"Authorization": auth_token} if auth_token else {}
         try:
             resp = httpx.get(
-                f"{url}/api/contacts/internal",
-                params={"userId": user_id},
+                f"{url}/api/contacts/",
                 headers=headers,
                 timeout=3,
             )
