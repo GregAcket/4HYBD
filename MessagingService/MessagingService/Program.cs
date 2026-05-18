@@ -64,6 +64,17 @@ namespace MessagingService
         {
             builder.Services.AddAuthorization();
 
+            builder.Services.AddCors(o =>
+            {
+                var allowedOrigins = builder.Configuration
+                    .GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+                o.AddPolicy("HubPolicy", policy =>
+                    policy.WithOrigins(allowedOrigins)
+                          .AllowAnyMethod()
+                          .AllowAnyHeader()
+                          .AllowCredentials());
+            });
+
             builder.Services.AddControllers()
                 .AddJsonOptions(o =>
                 {
@@ -196,6 +207,8 @@ namespace MessagingService
                 FileProvider = new PhysicalFileProvider(storagePath),
                 RequestPath = "/media"
             });
+
+            app.UseCors("HubPolicy");
 
             app.UseAuthentication();
             app.UseAuthorization();
