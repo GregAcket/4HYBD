@@ -120,15 +120,6 @@ namespace MessagingService
                     };
                 });
 
-            // TODO: restreindre l'origine CORS à l'app Ionic une fois le front en place
-            builder.Services.AddCors(options =>
-            {
-                options.AddDefaultPolicy(policy =>
-                    policy.SetIsOriginAllowed(_ => true)
-                          .AllowAnyHeader()
-                          .AllowAnyMethod()
-                          .AllowCredentials());
-            });
 
             // SignalR — utilise le claim "sub" comme identifiant utilisateur
             builder.Services.AddSignalR();
@@ -196,8 +187,6 @@ namespace MessagingService
         {
             app.UseSwagger();
             app.UseSwaggerUI();
-
-            app.UseCors();
 
             // Fichiers media servis depuis le volume de stockage (/media/{userUid}/{fileName})
             var storagePath = Environment.GetEnvironmentVariable("STORAGE_PATH") ?? "/storage";
