@@ -12,11 +12,13 @@ export interface EnrichedConversation extends ConversationDto {
   isGroup: boolean
 }
 
+export const CONVERSATIONS_QUERY_KEY = 'conversations'
+
 const useConversations = () => {
   const currentUid = ApiService.getUserId()
 
   return useQuery<EnrichedConversation[]>({
-    queryKey: ['conversations', currentUid],
+    queryKey: [CONVERSATIONS_QUERY_KEY, currentUid],
     queryFn: async () => {
       const myUid = ApiService.getUserId()?.toLowerCase() ?? ''
       const conversations = await getConversations()
