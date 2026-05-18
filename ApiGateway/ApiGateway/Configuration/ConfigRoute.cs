@@ -13,6 +13,8 @@ public static class ConfigRoute
         new() { Path = "/api/contacts",      TargetUrl = Env(MessagingServiceUrlKey),   RequiresAuth = true  },
         new() { Path = "/api/conversations", TargetUrl = Env(MessagingServiceUrlKey),   RequiresAuth = true  },
         new() { Path = "/api/stories",       TargetUrl = Env("STORY_SERVICE_URL"),      RequiresAuth = true  },
+        // WebSocket SignalR — auth handled downstream via ?access_token query param
+        new() { Path = "/hubs",              TargetUrl = Env(MessagingServiceUrlKey),   RequiresAuth = false },
     ];
 
     private static string Env(string key) =>

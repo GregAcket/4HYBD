@@ -64,6 +64,17 @@ namespace MessagingService
         {
             builder.Services.AddAuthorization();
 
+            builder.Services.AddCors(o =>
+            {
+                var allowedOrigins = builder.Configuration
+                    .GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+                o.AddPolicy("HubPolicy", policy =>
+                    policy.WithOrigins(allowedOrigins)
+                          .AllowAnyMethod()
+                          .AllowAnyHeader()
+                          .AllowCredentials());
+            });
+
             builder.Services.AddControllers()
                 .AddJsonOptions(o =>
                 {
@@ -120,15 +131,6 @@ namespace MessagingService
                     };
                 });
 
-            // TODO: restreindre l'origine CORS à l'app Ionic une fois le front en place
-            builder.Services.AddCors(options =>
-            {
-                options.AddDefaultPolicy(policy =>
-                    policy.SetIsOriginAllowed(_ => true)
-                          .AllowAnyHeader()
-                          .AllowAnyMethod()
-                          .AllowCredentials());
-            });
 
             // SignalR — utilise le claim "sub" comme identifiant utilisateur
             builder.Services.AddSignalR();
@@ -197,8 +199,6 @@ namespace MessagingService
             app.UseSwagger();
             app.UseSwaggerUI();
 
-            app.UseCors();
-
             // Fichiers media servis depuis le volume de stockage (/media/{userUid}/{fileName})
             var storagePath = Environment.GetEnvironmentVariable("STORAGE_PATH") ?? "/storage";
             Directory.CreateDirectory(storagePath);
@@ -207,6 +207,8 @@ namespace MessagingService
                 FileProvider = new PhysicalFileProvider(storagePath),
                 RequestPath = "/media"
             });
+
+            app.UseCors("HubPolicy");
 
             app.UseAuthentication();
             app.UseAuthorization();
