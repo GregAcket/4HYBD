@@ -1,34 +1,30 @@
 export type UserRegister = {
-  email: string
-  password: string
-  confirmPassword: string
-  pseudo: string
-}
+  email: string;
+  password: string;
+  confirmPassword: string;
+  pseudo: string;
+};
 
 export type UserLogin = {
-  email: string
-  password: string
-}
+  email: string;
+  password: string;
+};
 
 export interface UserProfile {
-  uid: string
-  email: string
-  pseudo: string
-  avatarUrl?: string
-  bio?: string
-  location?: string
-  lat?: number
-  lng?: number
-  snapsCount?: number
-  friendsCount?: number
-  viewsCount?: number
+  uid: string;
+  email: string;
+  pseudo: string;
+  avatarUrl?: string;
+  bio?: string;
+  location?: string;
+  snapsCount?: number;
+  friendsCount?: number;
+  viewsCount?: number;
 }
 
 export type UpdateUserPayload = {
-  pseudo?: string
-  bio?: string
-  location?: string
-  lat?: number
-  lng?: number
-  avatarUrl?: string
-}
+  pseudo?: string;
+  bio?: string;
+  location?: string;
+  avatarUrl?: string;
+};

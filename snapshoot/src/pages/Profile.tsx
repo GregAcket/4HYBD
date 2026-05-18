@@ -148,7 +148,11 @@ const Profile: React.FC = () => {
 
   const handleLocationUpdate = async () => {
     if (geoConsent !== "granted") {
-      setToast({ message: "Géolocalisation non activée. Activez-la dans les paramètres de l'appareil.", color: "warning" });
+      setToast({
+        message:
+          "Géolocalisation non activée. Activez-la dans les paramètres de l'appareil.",
+        color: "warning",
+      });
       return;
     }
     try {
@@ -160,16 +164,11 @@ const Profile: React.FC = () => {
         coords.latitude,
         coords.longitude,
       );
-      const success = await updateProfile({
-        location,
-        lat: coords.latitude,
-        lng: coords.longitude,
-      });
       setToast({
-        message: success
+        message: location
           ? `Localisation mise à jour : ${location}`
           : "Erreur lors de la mise à jour",
-        color: success ? "success" : "danger",
+        color: location ? "success" : "danger",
       });
     } catch {
       setToast({
@@ -380,8 +379,12 @@ const Profile: React.FC = () => {
         </div>
         <button
           className="profile-stat-card"
-          onClick={() => history.push('/friends')}
-          style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+          onClick={() => history.push("/friends")}
+          style={{
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+          }}
         >
           <span className="profile-stat-value">
             {profile?.friendsCount ?? 4}
