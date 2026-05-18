@@ -212,6 +212,7 @@ namespace AuthService
             app.UseSwaggerUI();
 
             app.UseRateLimiter();
+            app.UseCors();
 
             app.UseAuthentication();
             app.UseAuthorization();
