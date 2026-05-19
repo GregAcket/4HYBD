@@ -68,8 +68,8 @@ const NewGroupModal: React.FC<NewGroupModalProps> = ({ isOpen, onClose }) => {
       ref={modal}
       isOpen={isOpen}
       onDidDismiss={handleDismiss}
-      initialBreakpoint={0.85}
-      breakpoints={[0, 0.85, 1]}
+      initialBreakpoint={1}
+      breakpoints={[0, 1, 1]}
       handle
       className="new-group-modal"
     >
