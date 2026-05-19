@@ -31,11 +31,16 @@ public class ConversationsController(
         var conversation = await conversationService.CreateAsync(CurrentUserUid, dto);
 
         var groupName = conversation.Id.ToString();
-        foreach (var participantId in conversation.ParticipantIds)
-        {
-            foreach (var connectionId in ChatHub.GetConnectionIds(participantId))
-                await chatHub.Groups.AddToGroupAsync(connectionId, groupName);
-        }
+        var participantConnections = conversation.ParticipantIds
+            .SelectMany(pid => ChatHub.GetConnectionIds(pid))
+            .ToList();
+
+        foreach (var connectionId in participantConnections)
+            await chatHub.Groups.AddToGroupAsync(connectionId, groupName);
+
+        if (participantConnections.Count > 0)
+            await chatHub.Clients.Clients(participantConnections)
+                .SendAsync("ConversationCreated", conversation);
 
         return Created(string.Empty, conversation);
     }
