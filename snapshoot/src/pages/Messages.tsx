@@ -1,14 +1,12 @@
 import { addOutline, peopleOutline } from "ionicons/icons";
 import { useHistory } from "react-router-dom";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   IonContent,
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
   IonLabel,
-  IonSpinner,
-  IonText,
   IonToolbar,
   IonButton,
   IonIcon,
@@ -16,13 +14,16 @@ import {
 import useConversations, {
   type EnrichedConversation,
 } from "@/hooks/messaging/useConversations";
-import ConversationItem from "@/components/messaging/ConversationItem";
+import useConversationDeepLink from "@/hooks/messaging/useConversationDeepLink";
+import ConversationsList from "@/components/messaging/ConversationsList";
 import ConversationView from "@/components/messaging/ConversationView";
 import NewGroupModal from "@/components/messaging/NewGroupModal";
-import "./Messages.css";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
+import "./Messages.css";
 
 type Tab = "all" | "groups";
+
+const MESSAGES_PATH = "/tabs/messages";
 
 const Messages: React.FC = () => {
   const history = useHistory();
@@ -34,13 +35,25 @@ const Messages: React.FC = () => {
 
   const { data: conversations = [], isLoading, isError } = useConversations();
 
-  const filtered = conversations.filter((c) => {
-    const matchesTab = tab === "all" || (tab === "groups" && c.isGroup);
-    const matchesSearch = c.displayName
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    return matchesTab && matchesSearch;
+  const handleOpen = useCallback((conv: EnrichedConversation) => {
+    setSelected(conv);
+  }, []);
+
+  useConversationDeepLink({
+    conversations,
+    isLoading,
+    onOpen: handleOpen,
+    basePath: MESSAGES_PATH,
   });
+
+  const filtered = useMemo(() => {
+    const query = search.toLowerCase();
+    return conversations.filter((c) => {
+      const matchesTab = tab === "all" || (tab === "groups" && c.isGroup);
+      const matchesSearch = c.displayName.toLowerCase().includes(query);
+      return matchesTab && matchesSearch;
+    });
+  }, [conversations, tab, search]);
 
   if (selected) {
     return (
@@ -103,33 +116,12 @@ const Messages: React.FC = () => {
         </IonSegment>
       </IonToolbar>
       <IonContent>
-        {isLoading && (
-          <div className="messages__loading">
-            <IonSpinner name="crescent" />
-          </div>
-        )}
-
-        {isError && (
-          <div className="messages__empty">
-            <IonText color="medium">Failed to load conversations</IonText>
-          </div>
-        )}
-
-        {!isLoading && !isError && filtered.length === 0 && (
-          <div className="messages__empty">
-            <IonText color="medium">No conversations yet</IonText>
-          </div>
-        )}
-
-        <div className="messages__list">
-          {filtered.map((conv) => (
-            <ConversationItem
-              key={conv.id}
-              conversation={conv}
-              onClick={() => setSelected(conv)}
-            />
-          ))}
-        </div>
+        <ConversationsList
+          conversations={filtered}
+          isLoading={isLoading}
+          isError={isError}
+          onSelect={handleOpen}
+        />
       </IonContent>
       <NewGroupModal
         isOpen={isNewGroupOpen}

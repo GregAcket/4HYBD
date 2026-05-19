@@ -40,6 +40,10 @@ const Friends: React.FC = () => {
     })
   }
 
+  const handleOpenChat = (uid: string) => {
+    history.push(`/tabs/messages?with=${uid}`)
+  }
+
   const handleRespond = (uid: string, response: FriendRequestResponse) => {
     respondRequest({ requesterId: uid, response }, {
       onSuccess: () => setToast({
@@ -63,6 +67,7 @@ const Friends: React.FC = () => {
             loading={loading}
             onRemove={handleRemove}
             onRespond={handleRespond}
+            onOpenChat={handleOpenChat}
             removingId={removing ? removingId : undefined}
             respondingId={responding ? respondVars?.requesterId : undefined}
           />

@@ -22,6 +22,7 @@ interface MyFriendsListProps {
   loading: boolean;
   onRemove: (uid: string) => void;
   onRespond: (uid: string, response: FriendRequestResponse) => void;
+  onOpenChat: (uid: string) => void;
   removingId?: string;
   respondingId?: string;
 }
@@ -33,6 +34,7 @@ const MyFriendsList: React.FC<MyFriendsListProps> = ({
   loading,
   onRemove,
   onRespond,
+  onOpenChat,
   removingId,
   respondingId,
 }) => (
@@ -116,6 +118,7 @@ const MyFriendsList: React.FC<MyFriendsListProps> = ({
                   <IonButton
                     shape="round"
                     className="friends__icon-btn"
+                    onClick={() => onOpenChat(user.uid)}
                   >
                     <IonIcon
                       icon={chatbubbleOutline}
