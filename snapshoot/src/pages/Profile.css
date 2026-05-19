@@ -188,6 +188,27 @@
   color: var(--color-muted-foreground);
 }
 
+.profile-stat-card--friends {
+  position: relative;
+}
+
+.profile-stat-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #c62828;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* ── Stories section ─────────────────────────────────────── */
 .profile-section-header {
   display: flex;

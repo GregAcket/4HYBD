@@ -2,6 +2,7 @@ import { IonIcon, IonLabel, IonTabBar, IonTabButton } from '@ionic/react';
 import { cameraOutline, chatbubbleOutline, compassOutline, homeOutline, personOutline } from 'ionicons/icons';
 import useStoryCreationStore from '@/store/useStoryCreationStore';
 import useConversations from '@/hooks/messaging/useConversations';
+import usePendingFriendRequests from '@/hooks/friends/usePendingFriendRequests';
 import StoryCreationModal from '@/components/stories/StoryCreationModal';
 import './TabMenu.css';
 
@@ -9,6 +10,7 @@ const TabMenu = () => {
     const openCreation = useStoryCreationStore((s) => s.open);
     const { data: conversations = [] } = useConversations();
     const totalUnread = conversations.reduce((sum, c) => sum + (c.unreadCount ?? 0), 0);
+    const pendingRequests = usePendingFriendRequests();
 
     const handleCameraClick = (e: CustomEvent) => {
         e.preventDefault();
@@ -51,7 +53,14 @@ const TabMenu = () => {
                 </IonTabButton>
 
                 <IonTabButton tab="profile" href="/tabs/profile" className="tab-menu-button">
-                    <IonIcon aria-hidden="true" icon={personOutline} />
+                    <span className="tab-icon-wrapper">
+                        <IonIcon aria-hidden="true" icon={personOutline} />
+                        {pendingRequests > 0 && (
+                            <span className="tab-badge">
+                                {pendingRequests > 99 ? '99+' : pendingRequests}
+                            </span>
+                        )}
+                    </span>
                     <IonLabel>Profile</IonLabel>
                 </IonTabButton>
             </IonTabBar>

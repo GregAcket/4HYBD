@@ -44,6 +44,7 @@ import useStoryViewer from "@/hooks/story/useStoryViewer";
 import useReverseGeocode from "@/hooks/useReverseGeocode";
 import useUserStore from "@/store/useUserStore";
 import useContacts from "@/hooks/friends/useContacts";
+import usePendingFriendRequests from "@/hooks/friends/usePendingFriendRequests";
 import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
@@ -69,7 +70,8 @@ const Profile: React.FC = () => {
   const updateProfile = useUserStore((s) => s.updateProfile);
   const { data: myStories, isLoading: storiesLoading } = useMyStories();
   const { data: contacts = [] } = useContacts();
-  const friendsCount = contacts.filter((c) => c.status === 'Accepted').length;
+  const friendsCount = contacts.filter((c) => c.status === "Accepted").length;
+  const pendingRequests = usePendingFriendRequests();
   const {
     group: viewerGroup,
     openGroup,
@@ -168,10 +170,17 @@ const Profile: React.FC = () => {
         coords.longitude,
       );
       if (!location) {
-        setToast({ message: "Impossible de déterminer la localisation", color: "danger" });
+        setToast({
+          message: "Impossible de déterminer la localisation",
+          color: "danger",
+        });
         return;
       }
-      const success = await updateProfile({ location, lat: coords.latitude, lng: coords.longitude });
+      const success = await updateProfile({
+        location,
+        lat: coords.latitude,
+        lng: coords.longitude,
+      });
       setToast({
         message: success
           ? `Localisation mise à jour : ${location}`
@@ -386,13 +395,16 @@ const Profile: React.FC = () => {
           <span className="profile-stat-label">Snaps</span>
         </div>
         <button
-          className="profile-stat-card"
+          className="profile-stat-card profile-stat-card--friends"
           onClick={() => history.push("/friends")}
         >
-          <span className="profile-stat-value">
-            {friendsCount}
-          </span>
-          <span className="profile-stat-label">Friends</span>
+          <span className="profile-stat-value">{friendsCount}</span>
+          <span className="profile-stat-label">Amis</span>
+          {pendingRequests > 0 && (
+            <span className="profile-stat-badge">
+              {pendingRequests > 99 ? "99+" : pendingRequests}
+            </span>
+          )}
         </button>
         <div className="profile-stat-card">
           <span className="profile-stat-value">{profile?.viewsCount ?? 0}</span>
