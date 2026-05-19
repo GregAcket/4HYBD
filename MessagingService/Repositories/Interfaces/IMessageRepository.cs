@@ -8,5 +8,5 @@ public interface IMessageRepository
     Task<IEnumerable<MessageDto>> GetConversationMessagesAsync(Guid conversationId);
     Task<MessageDto> AddAsync(Guid senderUid, SendMessageDto dto);
     Task<bool> MarkAsReadAsync(Guid messageId, Guid userId);
-    Task<MessageDto?> GetMessageByUid(Guid uid);
+    Task MarkConversationAsReadAsync(Guid conversationId, Guid userId);
 }

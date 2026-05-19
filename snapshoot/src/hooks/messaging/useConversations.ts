@@ -34,10 +34,10 @@ const useConversations = () => {
           .map((id) => usersById.get(id.toLowerCase()))
           .filter(Boolean) as UserProfile[]
 
-        const others = participants.filter((p) => p.uid.toLowerCase() !== myUid)
+        const other = participants.find((p) => p.uid.toLowerCase() !== myUid)
         const isGroup = conv.participantIds.length > 2 || conv.name !== null
-        const displayName = conv.name ?? others[0]?.pseudo ?? 'Conversation'
-        const avatarUrl = isGroup ? null : (others[0]?.avatarUrl ?? null)
+        const displayName = conv.name ?? other?.pseudo ?? 'Conversation'
+        const avatarUrl = isGroup ? null : (other?.avatarUrl ?? null)
 
         return { ...conv, participants, displayName, avatarUrl, isGroup }
       })

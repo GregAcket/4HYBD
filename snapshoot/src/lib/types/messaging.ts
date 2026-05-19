@@ -15,6 +15,7 @@ export interface ConversationDto {
   createdAt: string
   participantIds: string[]
   lastMessage: MessageDto | null
+  unreadCount: number
 }
 
 export interface CreateConversationPayload {

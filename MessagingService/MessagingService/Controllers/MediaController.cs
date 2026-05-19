@@ -25,7 +25,7 @@ public class MediaController : ControllerBase
         ["video/quicktime"] = ".mov"
     };
 
-    private Guid CurrentUserUid => Guid.Parse(User.FindFirst("sub")!.Value);
+    private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
     /// <summary>Upload d'une image ou vidéo (max 50 Mo). Retourne l'URL publique du fichier.</summary>
     [HttpPost]

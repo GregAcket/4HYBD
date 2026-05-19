@@ -20,6 +20,10 @@ export const markAsRead = async (messageId: string): Promise<void> => {
   await axiosInstance.patch(`/api/messages/${messageId}/read`)
 }
 
+export const markConversationAsRead = async (conversationId: string): Promise<void> => {
+  await axiosInstance.patch(`/api/conversations/${conversationId}/read`)
+}
+
 export const uploadMedia = async (blob: Blob, mimeType: string): Promise<string> => {
   // strip codec params: "video/webm;codecs=vp9,opus" → "webm"
   const ext = mimeType.split('/')[1]?.split(';')[0]?.replace('jpeg', 'jpg') ?? 'bin'

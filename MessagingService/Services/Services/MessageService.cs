@@ -28,4 +28,13 @@ public class MessageService(
 
     public async Task<bool> MarkAsReadAsync(Guid messageId, Guid userId)
         => await messageRepository.MarkAsReadAsync(messageId, userId);
+
+    public async Task MarkConversationAsReadAsync(Guid conversationId, Guid userId)
+    {
+        var conversation = await conversationRepository.GetByIdAsync(conversationId, userId);
+        if (conversation is null)
+            throw new UnauthorizedAccessException("Conversation not found or access denied.");
+
+        await messageRepository.MarkConversationAsReadAsync(conversationId, userId);
+    }
 }

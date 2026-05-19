@@ -15,7 +15,7 @@ public class ContactsController(
     IContactService contactService,
     IHubContext<ChatHub> hubContext) : ControllerBase
 {
-    private Guid CurrentUserUid => Guid.Parse(User.FindFirst("sub")!.Value);
+    private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
     /// <summary>Récupère la liste de contacts de l'utilisateur connecté</summary>
     [HttpGet]
@@ -48,16 +48,16 @@ public class ContactsController(
         var updated = await contactService.UpdateStatusAsync(CurrentUserUid, contactId, dto.Status);
         if (!updated) return NotFound();
 
-        if (dto.Status == ContactStatus.Accepted)
-        {
-            await hubContext.Clients
-                .User(contactId.ToString())
-                .SendAsync("ContactRequestAccepted", new { acceptedBy = CurrentUserUid });
-        }
+        var eventName = dto.Status == ContactStatus.Accepted
+            ? "ContactRequestAccepted"
+            : "ContactRequestDeclined";
+
+        await hubContext.Clients
+            .User(contactId.ToString())
+            .SendAsync(eventName, new { by = CurrentUserUid });
 
         return NoContent();
     }
-
 
     /// <summary>Supprime un contact</summary>
     [HttpDelete("{contactId:guid}")]
@@ -66,6 +66,12 @@ public class ContactsController(
     public async Task<IActionResult> Delete(Guid contactId)
     {
         var deleted = await contactService.DeleteAsync(CurrentUserUid, contactId);
-        return deleted ? NoContent() : NotFound();
+        if (!deleted) return NotFound();
+
+        await hubContext.Clients
+            .User(contactId.ToString())
+            .SendAsync("ContactRemoved", new { by = CurrentUserUid });
+
+        return NoContent();
     }
 }

@@ -65,6 +65,13 @@ class StoryService:
         except Exception:
             return set()
 
+    def _broadcast_new_story(self, author_id: str) -> None:
+        url = f"{settings.messaging_service_url.rstrip('/')}/internal/stories/broadcast"
+        try:
+            httpx.post(url, json={"authorId": author_id}, timeout=2)
+        except Exception:
+            pass
+
     def create(self, author_id: str, payload: StoryCreate) -> Story:
         now = int(time.time())
         story = Story(
@@ -81,6 +88,7 @@ class StoryService:
             expires_at=now + settings.story_ttl_seconds,
         )
         self.repository.save(story)
+        self._broadcast_new_story(author_id)
         return story
 
     def get(self, story_id: str) -> Story:

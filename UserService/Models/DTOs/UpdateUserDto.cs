@@ -16,5 +16,6 @@ public class UpdateUserDto
     [MaxLength(100)]
     public string? Location { get; set; } = null;
 
-
+    public double? Lat { get; set; } = null;
+    public double? Lng { get; set; } = null;
 }

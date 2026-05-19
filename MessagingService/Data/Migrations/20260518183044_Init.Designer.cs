@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data.Migrations
 {
     [DbContext(typeof(MessagingContext))]
-    [Migration("20260514155858_Init")]
+    [Migration("20260518183044_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -44,6 +44,9 @@ namespace Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ContactId")
+                        .IsUnique();
 
                     b.ToTable("Contacts");
                 });

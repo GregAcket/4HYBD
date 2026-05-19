@@ -1,42 +1,68 @@
 .tab-menu {
-    --background: var(--color-background);
-    --color: var(--color-muted-foreground);
-    --color-selected: var(--color-foreground);
-    --border: 0;
-    border-top: 1px solid var(--color-border);
-    height: calc(64px + env(safe-area-inset-bottom));
-    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  --background: var(--color-background);
+  --color: var(--color-muted-foreground);
+  --color-selected: var(--color-foreground);
+  --border: 0;
+  border-top: 1px solid var(--color-border);
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
 }
 
 .tab-menu-button {
-    --color: var(--color-muted-foreground);
-    --color-selected: var(--color-foreground);
-    font-size: 11px;
+  --color: var(--color-muted-foreground);
+  --color-selected: var(--color-foreground);
+  font-size: 11px;
 }
 
 .tab-menu-button ion-icon {
-    font-size: 22px;
+  font-size: 22px;
 }
 
 .tab-menu-button--primary {
-    --color: var(--color-primary-foreground);
-    --color-selected: var(--color-primary-foreground);
+  --color: var(--color-primary-foreground);
+  --color-selected: var(--color-primary-foreground);
 }
 
 .tab-menu-fab {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: var(--color-chart-4);
-    color: #ffffff;
-    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--color-chart-4);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.45);
 }
 
 .tab-menu-button--primary ion-icon,
 .tab-menu-fab ion-icon {
-    font-size: 24px;
-    color: #ffffff;
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.tab-icon-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-top: 7px;
+}
+
+.tab-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #c62828;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }

@@ -33,20 +33,29 @@ public class AuthService(
             CreationDate = DateTime.UtcNow
         };
 
-        await userRepository.AddAsync(newUser);
 
+        // Créer le profil UserService EN PREMIER — si ça échoue, rien n'est persisté dans AuthDb
         try
         {
             var client = httpClientFactory.CreateClient(UserServiceClient);
             var payload = new { uid = newUser.Uid, email = newUser.Email, pseudo };
-            await client.PostAsJsonAsync("/api/users", payload);
+            var response = await client.PostAsJsonAsync("/api/users", payload);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogError("UserService returned {Status} during registration for {Email}", response.StatusCode, email);
+                return new RegisterResultDto { Success = false, Error = "Failed to create user profile." };
+            }
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to create user profile in UserService for {Email}", email);
+            logger.LogError(ex, "UserService unreachable during registration for {Email}", email);
+            return new RegisterResultDto { Success = false, Error = "Service temporarily unavailable. Please try again." };
         }
 
+        await userRepository.AddAsync(newUser);
         return new RegisterResultDto { Success = true };
+
     }
 
     public async Task<TokenResponseDto> LoginAsync(string email, string password)

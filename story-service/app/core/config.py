@@ -7,6 +7,7 @@ class Settings:
     default_radius_km: float = float(os.getenv("DEFAULT_RADIUS_KM", 5))
     api_gateway_url: str = os.getenv("API_GATEWAY_URL", "http://gateway:8080").strip()
     user_lookup_ttl_seconds: int = int(os.getenv("USER_LOOKUP_TTL_SECONDS", 30))
+    messaging_service_url: str = os.getenv("MESSAGING_SERVICE_URL", "http://messaging-service:8080").strip()
 
 
 settings = Settings()

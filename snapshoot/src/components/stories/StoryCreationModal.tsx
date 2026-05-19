@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import {
   IonModal,
   IonHeader,
@@ -11,6 +11,7 @@ import {
   IonFooter,
   IonTextarea,
   IonSpinner,
+  IonToast,
 } from '@ionic/react'
 import { arrowBackOutline } from 'ionicons/icons'
 import useStoryCreationStore from '@/store/useStoryCreationStore'
@@ -36,26 +37,48 @@ const PreviewScreen: React.FC = () => {
 
   const { profile } = useProfile()
   const { mutate: createStory, isPending } = useCreateStory()
+  const [isPosting, setIsPosting] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const isVideo = capturedMedia?.mimeType.startsWith('video') ?? false
+  const busy = isPosting || isPending
 
   const handlePost = async () => {
-    if (!capturedMedia) return
+    if (!capturedMedia || busy) return
 
-    const mediaUrl = await uploadMedia(capturedMedia.blob, capturedMedia.mimeType)
-    const mediaType = isVideo ? 'video' : 'image'
+    const lat = coords?.lat ?? profile?.lat
+    const lng = coords?.lng ?? profile?.lng
+    if (lat == null || lng == null) {
+      setErrorMsg('La géolocalisation est nécessaire pour publier une story')
+      return
+    }
 
-    createStory(
-      {
-        media_url: mediaUrl,
-        media_type: mediaType,
-        caption: caption || undefined,
-        lat: coords?.lat ?? 0,
-        lng: coords?.lng ?? 0,
-        author_pseudo: profile?.pseudo ?? 'Unknown',
-      },
-      { onSuccess: reset, onError: reset },
-    )
+    try {
+      setIsPosting(true)
+      const mediaUrl = await uploadMedia(capturedMedia.blob, capturedMedia.mimeType)
+      const mediaType = isVideo ? 'video' : 'image'
+
+      createStory(
+        {
+          media_url: mediaUrl,
+          media_type: mediaType,
+          caption: caption || undefined,
+          lat,
+          lng,
+          author_pseudo: profile?.pseudo ?? 'Unknown',
+        },
+        {
+          onSuccess: reset,
+          onError: () => {
+            setIsPosting(false)
+            setErrorMsg('Erreur lors de la publication')
+          },
+        },
+      )
+    } catch {
+      setIsPosting(false)
+      setErrorMsg("Erreur lors de l'upload du média")
+    }
   }
 
   return (
@@ -85,11 +108,19 @@ const PreviewScreen: React.FC = () => {
             autoGrow
             onIonInput={(e) => setCaption(e.detail.value ?? '')}
           />
-          <IonButton expand="block" onClick={handlePost} disabled={isPending}>
-            {isPending ? <IonSpinner name="crescent" /> : 'Publier'}
+          <IonButton expand="block" onClick={handlePost} disabled={busy}>
+            {busy ? <IonSpinner name="crescent" /> : 'Publier'}
           </IonButton>
         </div>
       </IonFooter>
+      <IonToast
+        isOpen={!!errorMsg}
+        message={errorMsg ?? ''}
+        duration={3500}
+        color="danger"
+        position="top"
+        onDidDismiss={() => setErrorMsg(null)}
+      />
     </>
   )
 }

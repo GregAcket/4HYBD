@@ -9,14 +9,33 @@ const useContactEvents = () => {
 
   useEffect(() => {
     if (!connection) return
-    const invalidate = () => {
+
+    const invalidateContacts = () => {
       queryClient.invalidateQueries({ queryKey: CONTACTS_QUERY_KEY })
     }
-    connection.on('ReceiveContactRequest', invalidate)
-    connection.on('ContactRequestAccepted', invalidate)
+
+    const invalidateStories = () => {
+      queryClient.invalidateQueries({ queryKey: ['stories'] })
+    }
+
+    const invalidateConversations = () => {
+      queryClient.invalidateQueries({ queryKey: ['conversations'] })
+    }
+
+    connection.on('ReceiveContactRequest', invalidateContacts)
+    connection.on('ContactRequestAccepted', invalidateContacts)
+    connection.on('ContactRequestDeclined', invalidateContacts)
+    connection.on('ContactRemoved', invalidateContacts)
+    connection.on('NewStoryPosted', invalidateStories)
+    connection.on('ReceiveMessage', invalidateConversations)
+
     return () => {
-      connection.off('ReceiveContactRequest', invalidate)
-      connection.off('ContactRequestAccepted', invalidate)
+      connection.off('ReceiveContactRequest', invalidateContacts)
+      connection.off('ContactRequestAccepted', invalidateContacts)
+      connection.off('ContactRequestDeclined', invalidateContacts)
+      connection.off('ContactRemoved', invalidateContacts)
+      connection.off('NewStoryPosted', invalidateStories)
+      connection.off('ReceiveMessage', invalidateConversations)
     }
   }, [connection, queryClient])
 }

@@ -13,6 +13,10 @@ public class MessagingContext(DbContextOptions<MessagingContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Contact>()
+            .HasIndex(c => new { c.UserId, c.ContactId })
+            .IsUnique();
+
         modelBuilder.Entity<ConversationParticipant>()
             .HasKey(cp => new { cp.ConversationId, cp.UserId });
 

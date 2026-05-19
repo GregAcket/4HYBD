@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   IonActionSheet,
   IonAvatar,
@@ -27,7 +28,7 @@ import {
 import ApiService from '@/services/api/ApiService'
 import useMessages from '@/hooks/messaging/useMessages'
 import useChatMessages from '@/hooks/messaging/useChatMessages'
-import { uploadMedia } from '@/services/messaging/messagingService'
+import { uploadMedia, markConversationAsRead } from '@/services/messaging/messagingService'
 import CameraCapture from '@/components/stories/CameraCapture'
 import type { CapturedMedia } from '@/store/useStoryCreationStore'
 import type { EnrichedConversation } from '@/hooks/messaging/useConversations'
@@ -49,8 +50,15 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   const videoInputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
+  const queryClient = useQueryClient()
   const { data: messages = [], isLoading, addMessage } = useMessages(conversation.id)
   const { sendMessage } = useChatMessages(addMessage)
+
+  useEffect(() => {
+    markConversationAsRead(conversation.id).then(() => {
+      queryClient.invalidateQueries({ queryKey: ['conversations'] })
+    })
+  }, [conversation.id, queryClient])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -157,7 +165,14 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
                     <img src={msg.mediaUrl} className="conv-view__media" alt="" />
                   )}
                   {msg.type === 'Video' && msg.mediaUrl && (
-                    <video src={msg.mediaUrl} className="conv-view__media" controls playsInline>
+                    <video
+                      className="conv-view__media"
+                      controls
+                      playsInline
+                      preload="metadata"
+                    >
+                      <source src={msg.mediaUrl} type="video/mp4" />
+                      <source src={msg.mediaUrl} type="video/webm" />
                       <track kind="captions" />
                     </video>
                   )}

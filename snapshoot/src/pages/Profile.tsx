@@ -43,6 +43,7 @@ import useDeleteStory from "@/hooks/story/useDeleteStory";
 import useStoryViewer from "@/hooks/story/useStoryViewer";
 import useReverseGeocode from "@/hooks/useReverseGeocode";
 import useUserStore from "@/store/useUserStore";
+import useContacts from "@/hooks/friends/useContacts";
 import { uploadMedia } from "@/services/media/mediaService";
 import UserService from "@/services/user/userService";
 import AuthService from "@/services/auth/authService";
@@ -67,6 +68,8 @@ const Profile: React.FC = () => {
   const openCreation = useStoryCreationStore((s) => s.open);
   const updateProfile = useUserStore((s) => s.updateProfile);
   const { data: myStories, isLoading: storiesLoading } = useMyStories();
+  const { data: contacts = [] } = useContacts();
+  const friendsCount = contacts.filter((c) => c.status === 'Accepted').length;
   const {
     group: viewerGroup,
     openGroup,
@@ -164,11 +167,16 @@ const Profile: React.FC = () => {
         coords.latitude,
         coords.longitude,
       );
+      if (!location) {
+        setToast({ message: "Impossible de déterminer la localisation", color: "danger" });
+        return;
+      }
+      const success = await updateProfile({ location, lat: coords.latitude, lng: coords.longitude });
       setToast({
-        message: location
+        message: success
           ? `Localisation mise à jour : ${location}`
           : "Erreur lors de la mise à jour",
-        color: location ? "success" : "danger",
+        color: success ? "success" : "danger",
       });
     } catch {
       setToast({
@@ -380,14 +388,9 @@ const Profile: React.FC = () => {
         <button
           className="profile-stat-card"
           onClick={() => history.push("/friends")}
-          style={{
-            background: "transparent",
-            border: "none",
-            cursor: "pointer",
-          }}
         >
           <span className="profile-stat-value">
-            {profile?.friendsCount ?? 4}
+            {friendsCount}
           </span>
           <span className="profile-stat-label">Friends</span>
         </button>

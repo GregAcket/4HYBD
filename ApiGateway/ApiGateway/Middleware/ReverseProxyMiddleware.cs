@@ -53,8 +53,10 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
             RequestUri = targetUri,
         };
 
-        // Copier le body (pour POST/PUT/PATCH)
-        if (context.Request.ContentLength > 0 || context.Request.Headers.TransferEncoding.Count > 0)
+        // Copie le body 
+        if (context.Request.ContentLength > 0
+            || context.Request.Headers.TransferEncoding.Count > 0
+            || context.Request.ContentType is not null)
         {
             requestMessage.Content = new StreamContent(context.Request.Body);
             if (context.Request.ContentType is not null)
@@ -62,15 +64,14 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
                     System.Net.Http.Headers.MediaTypeHeaderValue.Parse(context.Request.ContentType);
         }
 
-        // Copier les headers (sauf ceux gérés par HttpClient)
+        // Copie les headers (sauf ceux gérés par HttpClient)
         foreach (var (key, value) in context.Request.Headers)
         {
             if (key.StartsWith("Content-", StringComparison.OrdinalIgnoreCase)) continue;
             requestMessage.Headers.TryAddWithoutValidation(key, value.ToArray());
         }
 
-        // Ajouter un header pour que les services sachent que la requête vient du gateway
-        // et transmettre l'identité validée (évite de re-valider le JWT downstream)
+        // Ajoute un header pour que les services sachent que la requête vient du gateway
         if (context.User.Identity?.IsAuthenticated == true)
         {
             requestMessage.Headers.TryAddWithoutValidation(
@@ -85,7 +86,7 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
                 HttpCompletionOption.ResponseHeadersRead,
                 context.RequestAborted);
 
-            // Copier la réponse
+            // Copie la réponse
             context.Response.StatusCode = (int)response.StatusCode;
 
             // Transfer-Encoding et Content-Length sont gérés par ASP.NET Core —
@@ -110,6 +111,12 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
             context.Response.StatusCode = StatusCodes.Status502BadGateway;
             await context.Response.WriteAsync("Downstream service unavailable.");
         }
+        catch (TaskCanceledException)
+        {
+            if (context.RequestAborted.IsCancellationRequested) return;
+            context.Response.StatusCode = StatusCodes.Status504GatewayTimeout;
+            await context.Response.WriteAsync("Downstream service timed out.");
+        }
     }
 
     private static async Task ForwardWebSocketAsync(HttpContext context, string targetBaseUrl)
@@ -122,7 +129,7 @@ public class ReverseProxyMiddleware(RequestDelegate next, IHttpClientFactory htt
 
         using var downstream = new ClientWebSocket();
 
-        // Copier les headers pertinents vers le downstream (exclure les headers de negotiation WS)
+        // Copie les headers pertinents vers le downstream (exclure les headers de negotiation WS)
         var skipWsHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "Connection", "Upgrade", "Sec-WebSocket-Key", "Sec-WebSocket-Version",

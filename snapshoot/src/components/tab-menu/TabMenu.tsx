@@ -1,11 +1,14 @@
 import { IonIcon, IonLabel, IonTabBar, IonTabButton } from '@ionic/react';
 import { cameraOutline, chatbubbleOutline, compassOutline, homeOutline, personOutline } from 'ionicons/icons';
 import useStoryCreationStore from '@/store/useStoryCreationStore';
+import useConversations from '@/hooks/messaging/useConversations';
 import StoryCreationModal from '@/components/stories/StoryCreationModal';
 import './TabMenu.css';
 
 const TabMenu = () => {
     const openCreation = useStoryCreationStore((s) => s.open);
+    const { data: conversations = [] } = useConversations();
+    const totalUnread = conversations.reduce((sum, c) => sum + (c.unreadCount ?? 0), 0);
 
     const handleCameraClick = (e: CustomEvent) => {
         e.preventDefault();
@@ -21,7 +24,14 @@ const TabMenu = () => {
                 </IonTabButton>
 
                 <IonTabButton tab="messages" href="/tabs/messages" className="tab-menu-button">
-                    <IonIcon aria-hidden="true" icon={chatbubbleOutline} />
+                    <span className="tab-icon-wrapper">
+                        <IonIcon aria-hidden="true" icon={chatbubbleOutline} />
+                        {totalUnread > 0 && (
+                            <span className="tab-badge">
+                                {totalUnread > 99 ? '99+' : totalUnread}
+                            </span>
+                        )}
+                    </span>
                     <IonLabel>Messages</IonLabel>
                 </IonTabButton>
 

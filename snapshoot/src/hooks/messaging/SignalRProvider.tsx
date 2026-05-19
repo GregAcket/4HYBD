@@ -6,15 +6,11 @@ import {
   type ReactNode,
 } from "react";
 import * as signalR from "@microsoft/signalr";
-import { Capacitor } from "@capacitor/core";
 import ApiService from "@/services/api/ApiService";
+import { API_BASE_URL } from "@/services/api/axiosInstance";
 import useAuthStore from "@/store/useAuthStore";
 
-const DEVICE_IP = import.meta.env.VITE_DEVICE_IP || "192.168.0.2";
-const isAndroid = Capacitor.getPlatform() === "android";
-const HUB_URL = isAndroid
-  ? `http://${DEVICE_IP}:8080/hubs/chat`
-  : "http://localhost:8080/hubs/chat";
+const HUB_URL = `${API_BASE_URL}/hubs/chat`;
 
 const SignalRContext = createContext<signalR.HubConnection | null>(null);
 

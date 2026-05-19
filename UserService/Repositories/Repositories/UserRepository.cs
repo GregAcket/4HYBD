@@ -18,6 +18,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 AvatarUrl = u.AvatarUrl,
                 Bio = u.Bio,
                 Location = u.Location,
+                Lat = u.Lat,
+                Lng = u.Lng,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -35,6 +37,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 AvatarUrl = u.AvatarUrl,
                 Bio = u.Bio,
                 Location = u.Location,
+                Lat = u.Lat,
+                Lng = u.Lng,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -51,6 +55,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 AvatarUrl = u.AvatarUrl,
                 Bio = u.Bio,
                 Location = u.Location,
+                Lat = u.Lat,
+                Lng = u.Lng,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -66,6 +72,8 @@ public class UserRepository(UserContext context) : IUserRepository
                 AvatarUrl = u.AvatarUrl,
                 Bio = u.Bio,
                 Location = u.Location,
+                Lat = u.Lat,
+                Lng = u.Lng,
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt
             })
@@ -87,6 +95,8 @@ public class UserRepository(UserContext context) : IUserRepository
         if (dto.AvatarUrl is not null) user.AvatarUrl = dto.AvatarUrl;
         if (dto.Bio is not null) user.Bio = dto.Bio;
         if (dto.Location is not null) user.Location = dto.Location;
+        if (dto.Lat is not null) user.Lat = dto.Lat;
+        if (dto.Lng is not null) user.Lng = dto.Lng;
         user.UpdatedAt = DateTime.UtcNow;
 
         await context.SaveChangesAsync();

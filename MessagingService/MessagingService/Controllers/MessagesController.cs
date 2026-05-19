@@ -9,7 +9,7 @@ namespace MessagingService.Controllers;
 [Route("api/[controller]")]
 public class MessagesController(IMessageService messageService) : ControllerBase
 {
-    private Guid CurrentUserUid => Guid.Parse(User.FindFirst("sub")!.Value);
+    private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
     /// <summary>Marque un message comme lu</summary>
     [HttpPatch("{messageId:guid}/read")]

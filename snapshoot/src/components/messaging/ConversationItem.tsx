@@ -48,10 +48,17 @@ const ConversationItem: React.FC<ConversationItemProps> = ({ conversation, onCli
 
       <div className="conv-item__body">
         <div className="conv-item__header">
-          <span className="conv-item__name">{conversation.displayName}</span>
-          {msg && (
-            <span className="conv-item__time">{timeLabel(msg.createdAt)}</span>
-          )}
+          <span className={`conv-item__name${!isOwn && conversation.unreadCount > 0 ? ' conv-item__name--unread' : ''}`}>
+            {conversation.displayName}
+          </span>
+          <div className="conv-item__header-right">
+            {msg && <span className="conv-item__time">{timeLabel(msg.createdAt)}</span>}
+            {!isOwn && conversation.unreadCount > 0 && (
+              <span className="conv-item__unread-badge">
+                {conversation.unreadCount > 99 ? '99+' : conversation.unreadCount}
+              </span>
+            )}
+          </div>
         </div>
         <div className="conv-item__preview">
           {isOwn && (

@@ -118,6 +118,7 @@ namespace AuthService
                 {
                     options.RequireHttpsMetadata = false;
                     options.SaveToken = false;
+                    options.MapInboundClaims = false;
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,

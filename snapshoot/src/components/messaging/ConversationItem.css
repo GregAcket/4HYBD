@@ -63,8 +63,17 @@
 .conv-item__header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   margin-bottom: 2px;
+}
+
+.conv-item__header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .conv-item__name {
@@ -76,11 +85,28 @@
   text-overflow: ellipsis;
 }
 
+.conv-item__name--unread {
+  color: #fff;
+}
+
 .conv-item__time {
   font-size: 12px;
   color: var(--ion-color-medium);
-  flex-shrink: 0;
-  margin-left: 8px;
+}
+
+.conv-item__unread-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--ion-color-danger);
+  color: #fff;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .conv-item__preview {

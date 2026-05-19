@@ -67,12 +67,11 @@ public class UsersController(
     /// <summary>
     /// récupère plusieurs utilisateurs en une requête
     /// </summary>
-
     [HttpGet("internal")]
     [ProducesResponseType(typeof(IEnumerable<UserDto>), 200)]
     public async Task<IActionResult> GetByUids([FromQuery] IEnumerable<Guid> ids)
     {
-        if (ids.Any())
+        if (!ids.Any())
             return Ok(Array.Empty<UserDto>());
 
         return Ok(await userService.GetByUidsAsync(ids));

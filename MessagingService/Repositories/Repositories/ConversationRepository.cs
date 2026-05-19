@@ -31,7 +31,10 @@ public class ConversationRepository(MessagingContext context) : IConversationRep
                         CreatedAt = m.CreatedAt,
                         ReadBy = m.ReadReceipts.Select(r => r.UserId).ToList()
                     })
-                    .FirstOrDefault()
+                    .FirstOrDefault(),
+                UnreadCount = c.Messages.Count(m =>
+                    m.SenderId != userId &&
+                    !m.ReadReceipts.Any(r => r.UserId == userId))
             })
             .ToListAsync();
 

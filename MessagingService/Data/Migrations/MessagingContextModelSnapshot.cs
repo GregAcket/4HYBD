@@ -42,6 +42,9 @@ namespace Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId", "ContactId")
+                        .IsUnique();
+
                     b.ToTable("Contacts");
                 });
 

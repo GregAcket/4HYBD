@@ -12,7 +12,7 @@ public class ConversationsController(
     IConversationService conversationService,
     IMessageService messageService) : ControllerBase
 {
-    private Guid CurrentUserUid => Guid.Parse(User.FindFirst("sub")!.Value);
+    private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
     /// <summary>Récupère les conversations de l'utilisateur connecté</summary>
     [HttpGet]
@@ -27,6 +27,23 @@ public class ConversationsController(
     {
         var conversation = await conversationService.CreateAsync(CurrentUserUid, dto);
         return Created(string.Empty, conversation);
+    }
+
+    /// <summary>Marque tous les messages d'une conversation comme lus</summary>
+    [HttpPatch("{conversationId:guid}/read")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> MarkConversationAsRead(Guid conversationId)
+    {
+        try
+        {
+            await messageService.MarkConversationAsReadAsync(conversationId, CurrentUserUid);
+            return NoContent();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     /// <summary>Récupère les messages d'une conversation</summary>

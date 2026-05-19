@@ -93,10 +93,12 @@ services:
       - .env
     environment:
       REDIS_URL: redis://redis:6379
+      MESSAGING_SERVICE_URL: http://messaging-service:8080
     networks:
       - snapshoot
     depends_on:
       - redis
+      - messaging-service
 
 volumes:
   sqlserver-data:
