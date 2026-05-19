@@ -1,5 +1,7 @@
+using MessagingService.Hubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Models.DTOs;
 using Services.Interfaces;
 
@@ -10,7 +12,8 @@ namespace MessagingService.Controllers;
 [Route("api/[controller]")]
 public class ConversationsController(
     IConversationService conversationService,
-    IMessageService messageService) : ControllerBase
+    IMessageService messageService,
+    IHubContext<ChatHub> chatHub) : ControllerBase
 {
     private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
@@ -26,6 +29,19 @@ public class ConversationsController(
     public async Task<IActionResult> Create([FromBody] CreateConversationDto dto)
     {
         var conversation = await conversationService.CreateAsync(CurrentUserUid, dto);
+
+        var groupName = conversation.Id.ToString();
+        var participantConnections = conversation.ParticipantIds
+            .SelectMany(pid => ChatHub.GetConnectionIds(pid))
+            .ToList();
+
+        foreach (var connectionId in participantConnections)
+            await chatHub.Groups.AddToGroupAsync(connectionId, groupName);
+
+        if (participantConnections.Count > 0)
+            await chatHub.Clients.Clients(participantConnections)
+                .SendAsync("ConversationCreated", conversation);
+
         return Created(string.Empty, conversation);
     }
 

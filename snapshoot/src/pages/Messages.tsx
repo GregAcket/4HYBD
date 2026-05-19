@@ -1,4 +1,4 @@
-import { addOutline } from "ionicons/icons";
+import { addOutline, peopleOutline } from "ionicons/icons";
 import { useHistory } from "react-router-dom";
 import { useState } from "react";
 import {
@@ -18,6 +18,7 @@ import useConversations, {
 } from "@/hooks/messaging/useConversations";
 import ConversationItem from "@/components/messaging/ConversationItem";
 import ConversationView from "@/components/messaging/ConversationView";
+import NewGroupModal from "@/components/messaging/NewGroupModal";
 import "./Messages.css";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 
@@ -29,6 +30,7 @@ const Messages: React.FC = () => {
   const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<EnrichedConversation | null>(null);
+  const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
 
   const { data: conversations = [], isLoading, isError } = useConversations();
 
@@ -53,17 +55,30 @@ const Messages: React.FC = () => {
     <GeneralLayout
       title="Messages"
       actions={
-        <IonButton
-          fill="clear"
-          size="default"
-          onClick={() => history.push("/friends")}
-          className="home-action-button"
-        >
-          <IonIcon
-            icon={addOutline}
-            slot="icon-only"
-          />
-        </IonButton>
+        <>
+          <IonButton
+            fill="clear"
+            size="default"
+            onClick={() => setIsNewGroupOpen(true)}
+            className="home-action-button"
+          >
+            <IonIcon
+              icon={peopleOutline}
+              slot="icon-only"
+            />
+          </IonButton>
+          <IonButton
+            fill="clear"
+            size="default"
+            onClick={() => history.push("/friends")}
+            className="home-action-button"
+          >
+            <IonIcon
+              icon={addOutline}
+              slot="icon-only"
+            />
+          </IonButton>
+        </>
       }
     >
       <IonToolbar>
@@ -116,6 +131,10 @@ const Messages: React.FC = () => {
           ))}
         </div>
       </IonContent>
+      <NewGroupModal
+        isOpen={isNewGroupOpen}
+        onClose={() => setIsNewGroupOpen(false)}
+      />
     </GeneralLayout>
   );
 };
