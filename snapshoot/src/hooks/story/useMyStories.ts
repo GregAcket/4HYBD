@@ -13,6 +13,7 @@ const useMyStories = () => {
       )
       return res.data.stories
     },
+    staleTime: 5 * 60_000,// 5 minutes
     enabled: !!userId,
   })
 }
