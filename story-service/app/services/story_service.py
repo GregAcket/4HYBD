@@ -137,13 +137,11 @@ class StoryService:
     ) -> Tuple[List[Story], bool]:
         """Flat list of contact stories sorted by date desc (current user excluded)."""
         contact_ids = self._get_contact_ids(user_id, auth_token)
-        all_stories, _ = self.repository.list_recent(0, 500)
-        filtered = sorted(
-            [s for s in all_stories if s.author_id in contact_ids],
-            key=lambda s: s.created_at,
-            reverse=True,
-        )
-        page = filtered[skip : skip + limit + 1]
+        all_stories: List[Story] = []
+        for cid in contact_ids:
+            all_stories.extend(self.repository.list_by_user(cid))
+        all_stories.sort(key=lambda s: s.created_at, reverse=True)
+        page = all_stories[skip : skip + limit + 1]
         has_more = len(page) > limit
         return page[:limit], has_more
 
