@@ -13,8 +13,10 @@ const useConversationEvents = () => {
       queryClient.invalidateQueries({ queryKey: [CONVERSATIONS_QUERY_KEY] })
     }
     connection.on('ConversationCreated', invalidate)
+    connection.on('ConversationUpdated', invalidate)
     return () => {
       connection.off('ConversationCreated', invalidate)
+      connection.off('ConversationUpdated', invalidate)
     }
   }, [connection, queryClient])
 }

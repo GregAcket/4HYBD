@@ -22,3 +22,7 @@ export interface CreateConversationPayload {
   name?: string
   participantIds: string[]
 }
+
+export interface AddParticipantsPayload {
+  participantIds: string[]
+}

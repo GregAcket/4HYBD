@@ -23,6 +23,7 @@ import {
   closeOutline,
   imageOutline,
   sendOutline,
+  settingsOutline,
   videocamOutline,
 } from 'ionicons/icons'
 import ApiService from '@/services/api/ApiService'
@@ -30,6 +31,7 @@ import useMessages from '@/hooks/messaging/useMessages'
 import useChatMessages from '@/hooks/messaging/useChatMessages'
 import { uploadMedia, markConversationAsRead } from '@/services/messaging/messagingService'
 import CameraCapture from '@/components/stories/CameraCapture'
+import GroupSettingsModal from '@/components/messaging/GroupSettingsModal'
 import type { CapturedMedia } from '@/store/useStoryCreationStore'
 import type { EnrichedConversation } from '@/hooks/messaging/useConversations'
 import './ConversationView.css'
@@ -46,6 +48,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   const [uploadError, setUploadError] = useState(false)
   const [showAttach, setShowAttach] = useState(false)
   const [showCamera, setShowCamera] = useState(false)
+  const [showGroupSettings, setShowGroupSettings] = useState(false)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
@@ -126,6 +129,13 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
             )}
           </IonAvatar>
           <IonTitle>{conversation.displayName}</IonTitle>
+          {conversation.isGroup && (
+            <IonButtons slot="end">
+              <IonButton fill="clear" onClick={() => setShowGroupSettings(true)}>
+                <IonIcon icon={settingsOutline} />
+              </IonButton>
+            </IonButtons>
+          )}
         </IonToolbar>
       </IonHeader>
 
@@ -278,6 +288,14 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
           />
         </IonContent>
       </IonModal>
+
+      {conversation.isGroup && (
+        <GroupSettingsModal
+          isOpen={showGroupSettings}
+          onClose={() => setShowGroupSettings(false)}
+          conversation={conversation}
+        />
+      )}
     </IonPage>
   )
 }

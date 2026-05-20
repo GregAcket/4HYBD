@@ -11,6 +11,27 @@ export const createConversation = async (dto: CreateConversationPayload): Promis
   return res.data
 }
 
+export const addParticipants = async (
+  conversationId: string,
+  participantIds: string[],
+): Promise<ConversationDto> => {
+  const res = await axiosInstance.post<ConversationDto>(
+    `/api/conversations/${conversationId}/participants`,
+    { participantIds },
+  )
+  return res.data
+}
+
+export const removeParticipant = async (
+  conversationId: string,
+  userId: string,
+): Promise<ConversationDto> => {
+  const res = await axiosInstance.delete<ConversationDto>(
+    `/api/conversations/${conversationId}/participants/${userId}`,
+  )
+  return res.data
+}
+
 export const getMessages = async (conversationId: string): Promise<MessageDto[]> => {
   const res = await axiosInstance.get<MessageDto[]>(`/api/conversations/${conversationId}/messages`)
   return res.data
