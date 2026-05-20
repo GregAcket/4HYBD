@@ -102,7 +102,7 @@ const useVideoRecorder = ({ streamRef, onCapture, onError }: UseVideoRecorderOpt
       startProgressTicker()
       recordTimerRef.current = globalThis.setTimeout(() => stopRecording(), MAX_VIDEO_MS)
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Enregistrement impossible')
+      onError(e instanceof Error ? e.message : 'Unable to start recording')
     }
   }, [streamRef, isRecording, onCapture, onError, startProgressTicker, stopRecording])
 

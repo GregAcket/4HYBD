@@ -74,9 +74,9 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
   }
 
   const shutterInnerClass = `camera-capture__shutter-inner camera-capture__shutter-inner--${mode}${isRecording ? '-recording' : ''}`
-  let shutterAriaLabel = 'Enregistrer'
-  if (mode === 'photo') shutterAriaLabel = 'Prendre une photo'
-  else if (isRecording) shutterAriaLabel = 'Arrêter'
+  let shutterAriaLabel = 'Record'
+  if (mode === 'photo') shutterAriaLabel = 'Take a photo'
+  else if (isRecording) shutterAriaLabel = 'Stop'
 
   return (
     <div className="camera-capture">
@@ -98,24 +98,24 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
         <div className="camera-capture__error">
           <IonText color="light">
             <p>{error}</p>
-            <p className="camera-capture__error-hint">Vous pouvez tout de même importer depuis votre galerie.</p>
+            <p className="camera-capture__error-hint">You can still import from your gallery.</p>
           </IonText>
         </div>
       )}
 
 
       <div className="camera-capture__top">
-        <IonButton fill="clear" onClick={onClose} className="camera-capture__icon-btn" aria-label="Fermer">
-          <IonIcon icon={closeOutline} />
+        <IonButton fill="clear" onClick={onClose} className="camera-capture__icon-btn" aria-label="Close">
+          <IonIcon slot="icon-only" icon={closeOutline} />
         </IonButton>
         <IonButton
           fill="clear"
           onClick={handleFlip}
           className="camera-capture__icon-btn"
           disabled={isRecording || !isReady}
-          aria-label="Changer de caméra"
+          aria-label="Switch camera"
         >
-          <IonIcon icon={cameraReverseOutline} />
+          <IonIcon slot="icon-only" icon={cameraReverseOutline} />
         </IonButton>
       </div>
 
@@ -133,7 +133,7 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
             className={`camera-capture__mode ${mode === 'video' ? 'camera-capture__mode--active' : ''}`}
             onClick={() => !isRecording && setMode('video')}
           >
-            Vidéo
+            Video
           </button>
         </div>
 
@@ -143,9 +143,9 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
             onClick={handleImport}
             className="camera-capture__side-btn"
             disabled={isRecording}
-            aria-label="Importer depuis la galerie"
+            aria-label="Import from gallery"
           >
-            <IonIcon icon={imagesOutline} />
+            <IonIcon slot="icon-only" icon={imagesOutline} />
           </IonButton>
 
           <button

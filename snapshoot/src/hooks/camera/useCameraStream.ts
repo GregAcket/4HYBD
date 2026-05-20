@@ -16,10 +16,7 @@ export interface CameraStream {
   flipCamera: () => Promise<void>
 }
 
-/**
- * Owns the live camera MediaStream: acquisition, the front/back facing toggle
- * and teardown. Capture (photo/video) and gallery picking live in sibling hooks.
- */
+
 const useCameraStream = ({ onError }: UseCameraStreamOptions): CameraStream => {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -39,7 +36,7 @@ const useCameraStream = ({ onError }: UseCameraStreamOptions): CameraStream => {
       if (Capacitor.isNativePlatform()) {
         const { camera } = await Camera.checkPermissions()
         if (camera !== 'granted') {
-          onError('Permission caméra refusée. Activez-la dans les paramètres de l\'application.')
+          onError('Camera permission denied. Enable it in the app settings.')
           return
         }
       }
@@ -62,7 +59,7 @@ const useCameraStream = ({ onError }: UseCameraStreamOptions): CameraStream => {
       }
       setIsReady(true)
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Caméra inaccessible')
+      onError(e instanceof Error ? e.message : 'Camera unavailable')
     }
   }, [stopStream, onError])
 

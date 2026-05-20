@@ -52,14 +52,25 @@
 .camera-capture__icon-btn {
   --color: #fff;
   --background: rgba(0, 0, 0, 0.35);
+  --background-activated: rgba(0, 0, 0, 0.55);
+  --background-hover: rgba(0, 0, 0, 0.45);
   --border-radius: 50%;
-  --padding-start: 10px;
-  --padding-end: 10px;
-  --padding-top: 10px;
-  --padding-bottom: 10px;
-  font-size: 22px;
-  height: 42px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
   width: 42px;
+  height: 42px;
+  min-width: 42px;
+  margin: 0;
+  font-size: 22px;
+}
+
+.camera-capture__icon-btn::part(native) {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  padding: 0;
 }
 
 .camera-capture__bottom {
@@ -121,14 +132,35 @@
 
 .camera-capture__side-btn {
   --color: #fff;
-  --background: rgba(255, 255, 255, 0.15);
+  --background: rgba(255, 255, 255, 0.18);
+  --background-activated: rgba(255, 255, 255, 0.3);
+  --background-hover: rgba(255, 255, 255, 0.25);
   --border-radius: 50%;
-  height: 48px;
-  width: 48px;
-  font-size: 22px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  margin: 0;
+  font-size: 26px;
+}
+
+.camera-capture__side-btn::part(native) {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.camera-capture__side-btn ion-icon {
+  font-size: 26px;
 }
 
 .camera-capture__side-btn--placeholder {
+  width: 52px;
+  height: 52px;
   background: transparent;
   pointer-events: none;
 }
