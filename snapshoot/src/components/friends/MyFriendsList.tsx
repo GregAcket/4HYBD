@@ -25,6 +25,7 @@ interface MyFriendsListProps {
   onOpenChat: (uid: string) => void;
   removingId?: string;
   respondingId?: string;
+  openingChatId?: string;
 }
 
 const MyFriendsList: React.FC<MyFriendsListProps> = ({
@@ -37,6 +38,7 @@ const MyFriendsList: React.FC<MyFriendsListProps> = ({
   onOpenChat,
   removingId,
   respondingId,
+  openingChatId,
 }) => (
   <>
     <IonSearchbar
@@ -118,12 +120,20 @@ const MyFriendsList: React.FC<MyFriendsListProps> = ({
                   <IonButton
                     shape="round"
                     className="friends__icon-btn"
+                    disabled={openingChatId === user.uid}
                     onClick={() => onOpenChat(user.uid)}
                   >
-                    <IonIcon
-                      icon={chatbubbleOutline}
-                      slot="icon-only"
-                    />
+                    {openingChatId === user.uid ? (
+                      <IonSpinner
+                        name="crescent"
+                        slot="icon-only"
+                      />
+                    ) : (
+                      <IonIcon
+                        icon={chatbubbleOutline}
+                        slot="icon-only"
+                      />
+                    )}
                   </IonButton>
                 )}
 

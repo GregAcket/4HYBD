@@ -12,11 +12,9 @@ import {
 import useConversations, {
   type EnrichedConversation,
 } from "@/hooks/messaging/useConversations";
-import useConversationDeepLink from "@/hooks/messaging/useConversationDeepLink";
 import ConversationsList from "@/components/messaging/ConversationsList";
-import ConversationView from "@/components/messaging/ConversationView";
 import NewGroupModal from "@/components/messaging/NewGroupModal";
-import { MESSAGES_PATH } from "@/lib/constants/routes.constants";
+import { conversationLink } from "@/lib/constants/routes.constants";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 import "./Messages.css";
 
@@ -27,21 +25,17 @@ const Messages: React.FC = () => {
 
   const [tab, setTab] = useState<Tab>("friends");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<EnrichedConversation | null>(null);
   const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
 
   const { data: conversations = [], isLoading, isError } = useConversations();
 
-  const handleOpen = useCallback((conv: EnrichedConversation) => {
-    setSelected(conv);
-  }, []);
+  const handleOpen = useCallback(
+    (conv: EnrichedConversation) => {
+      history.push(conversationLink(conv.id));
+    },
+    [history],
+  );
 
-  useConversationDeepLink({
-    conversations,
-    isLoading,
-    onOpen: handleOpen,
-    basePath: MESSAGES_PATH,
-  });
   const filtered = conversations.filter((c) => {
     const matchesTab = (tab === "friends" && !c.isGroup) || (tab === "groups" && c.isGroup);
     const matchesSearch = c.displayName
@@ -49,17 +43,6 @@ const Messages: React.FC = () => {
       .includes(search.toLowerCase());
     return matchesTab && matchesSearch;
   });
-
-
-
-  if (selected) {
-    return (
-      <ConversationView
-        conversation={selected}
-        onBack={() => setSelected(null)}
-      />
-    );
-  }
 
   return (
     <GeneralLayout
