@@ -63,6 +63,91 @@ public class ConversationsController(
         return Created(string.Empty, conversation);
     }
 
+    /// <summary>Ajoute des participants à une conversation existante</summary>
+    [HttpPost("{conversationId:guid}/participants")]
+    [ProducesResponseType(typeof(ConversationDto), 200)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> AddParticipants(Guid conversationId, [FromBody] AddParticipantsDto dto)
+    {
+        try
+        {
+            var conversation = await conversationService.AddParticipantsAsync(
+                conversationId, CurrentUserUid, dto.ParticipantIds);
+            if (conversation is null) return NotFound();
+
+            var groupName = conversation.Id.ToString();
+
+            // Rattache les connexions live des nouveaux membres au groupe SignalR
+            var newConnections = dto.ParticipantIds
+                .SelectMany(pid => ChatHub.GetConnectionIds(pid))
+                .ToList();
+            foreach (var connectionId in newConnections)
+                await chatHub.Groups.AddToGroupAsync(connectionId, groupName);
+
+            // Notifie tous les participants (nouveaux inclus) pour rafraîchir la liste
+            await chatHub.Clients.Group(groupName).SendAsync("ConversationUpdated", conversation);
+
+            // Notification push pour les membres ajoutés
+            var authToken = Request.Headers.Authorization.ToString();
+            var tokens = await userTokenClient.GetTokensAsync(dto.ParticipantIds, authToken);
+            if (tokens.Count > 0)
+            {
+                var body = conversation.Name is not null
+                    ? $"Vous avez été ajouté au groupe \"{conversation.Name}\"."
+                    : "Vous avez été ajouté à une conversation.";
+                await fcmService.SendAsync(tokens.Values,
+                    "Nouveau groupe",
+                    body,
+                    new Dictionary<string, string>
+                    {
+                        ["type"] = "group_added",
+                        ["conversationId"] = conversation.Id.ToString()
+                    });
+            }
+
+            return Ok(conversation);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+    }
+
+    /// <summary>Retire un participant d'une conversation</summary>
+    [HttpDelete("{conversationId:guid}/participants/{userId:guid}")]
+    [ProducesResponseType(typeof(ConversationDto), 200)]
+    [ProducesResponseType(403)]
+    [ProducesResponseType(404)]
+    public async Task<IActionResult> RemoveParticipant(Guid conversationId, Guid userId)
+    {
+        try
+        {
+            var conversation = await conversationService.RemoveParticipantAsync(
+                conversationId, CurrentUserUid, userId);
+            if (conversation is null) return NotFound();
+
+            var groupName = conversation.Id.ToString();
+
+            // Détache d'abord le membre retiré pour qu'il soit exclu du broadcast de groupe
+            var removedConnections = ChatHub.GetConnectionIds(userId).ToList();
+            foreach (var connectionId in removedConnections)
+                await chatHub.Groups.RemoveFromGroupAsync(connectionId, groupName);
+
+            await chatHub.Clients.Group(groupName).SendAsync("ConversationUpdated", conversation);
+
+            if (removedConnections.Count > 0)
+                await chatHub.Clients.Clients(removedConnections)
+                    .SendAsync("ConversationUpdated", conversation);
+
+            return Ok(conversation);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+    }
+
     /// <summary>Marque tous les messages d'une conversation comme lus</summary>
     [HttpPatch("{conversationId:guid}/read")]
     [ProducesResponseType(204)]

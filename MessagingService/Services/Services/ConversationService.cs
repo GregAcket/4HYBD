@@ -14,4 +14,10 @@ public class ConversationService(IConversationRepository conversationRepository)
 
     public async Task<ConversationDto> CreateAsync(Guid creatorUid, CreateConversationDto dto)
         => await conversationRepository.CreateAsync(creatorUid, dto);
+
+    public async Task<ConversationDto?> AddParticipantsAsync(Guid conversationId, Guid requesterId, IEnumerable<Guid> userIds)
+        => await conversationRepository.AddParticipantsAsync(conversationId, requesterId, userIds);
+
+    public async Task<ConversationDto?> RemoveParticipantAsync(Guid conversationId, Guid requesterId, Guid userId)
+        => await conversationRepository.RemoveParticipantAsync(conversationId, requesterId, userId);
 }
