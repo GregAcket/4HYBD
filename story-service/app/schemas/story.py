@@ -53,3 +53,8 @@ class ContactFeedPage(BaseModel):
 class ViewerList(BaseModel):
     count: int
     viewers: List[str]
+
+
+class UserViewsOut(BaseModel):
+    user_id: str
+    total_views: int

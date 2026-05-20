@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useHistory } from "react-router-dom";
 import { Camera, MediaTypeSelection } from "@capacitor/camera";
 import type { MediaResult } from "@capacitor/camera";
@@ -6,6 +6,7 @@ import { Capacitor } from "@capacitor/core";
 import { Geolocation } from "@capacitor/geolocation";
 import useProfile from "@/hooks/profile/useProfile";
 import useMyStories from "@/hooks/story/useMyStories";
+import useTotalViews from "@/hooks/story/useTotalViews";
 import useDeleteStory from "@/hooks/story/useDeleteStory";
 import useDeleteAllStories from "@/hooks/story/useDeleteAllStories";
 import useStoryViewer from "@/hooks/story/useStoryViewer";
@@ -52,9 +53,7 @@ const useProfilePage = () => {
   const [editForm, setEditForm] = useState<EditForm>({ pseudo: "", bio: "" });
   const [toast, setToast] = useState<Toast | null>(null);
 
-  const totalViews = useMemo(() => {
-    return myStories?.reduce((sum, s) => sum + s.view_count, 0) ?? 0;
-  }, [myStories]);
+  const { data: totalViews = 0 } = useTotalViews();
 
   const goToFriends = () => history.push("/friends");
 

@@ -136,6 +136,12 @@ class StoryService:
     def count_views_bulk(self, story_ids: List[str]) -> dict:
         return self.repository.count_viewers_bulk(story_ids)
 
+    def total_views_by_user(self, user_id: str) -> int:
+        """Somme des vues de toutes les stories actives d'un utilisateur."""
+        stories = self.repository.list_by_user(user_id)
+        counts = self.repository.count_viewers_bulk([s.id for s in stories])
+        return sum(counts.values())
+
     def get_feed(
         self, user_id: str, skip: int, limit: int, auth_token: Optional[str] = None
     ) -> Tuple[List[Story], bool]:
