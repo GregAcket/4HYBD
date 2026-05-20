@@ -10,6 +10,9 @@ import useUserSearch, { type SearchField } from '@/hooks/friends/useUserSearch'
 import useAddFriend from '@/hooks/friends/useAddFriend'
 import useRemoveFriend from '@/hooks/friends/useRemoveFriend'
 import useRespondFriendRequest, { type FriendRequestResponse } from '@/hooks/friends/useRespondFriendRequest'
+import useConversations from '@/hooks/messaging/useConversations'
+import useOpenDirectConversation from '@/hooks/messaging/useOpenDirectConversation'
+import { conversationLink } from '@/lib/constants/routes.constants'
 import './Friends.css'
 
 const Friends: React.FC = () => {
@@ -19,6 +22,10 @@ const Friends: React.FC = () => {
   const [addSearch, setAddSearch] = useState('')
   const [searchField, setSearchField] = useState<SearchField>('username')
   const [toast, setToast] = useState<{ message: string; color: string } | null>(null)
+  const [openingChatId, setOpeningChatId] = useState<string | null>(null)
+
+  const { data: conversations = [] } = useConversations()
+  const openDirect = useOpenDirectConversation()
 
   const { entries, total, loading } = useFriends(friendsSearch)
   const { results, loading: searching } = useUserSearch(addSearch, searchField)
@@ -38,6 +45,20 @@ const Friends: React.FC = () => {
       onSuccess: () => setToast({ message: 'Friend removed', color: 'success' }),
       onError: () => setToast({ message: 'Unable to remove friend', color: 'danger' }),
     })
+  }
+
+  const handleOpenChat = async (uid: string) => {
+    if (openingChatId) return
+    setOpeningChatId(uid)
+    try {
+      const conv = await openDirect(uid, conversations)
+      history.push(conversationLink(conv.id))
+    } catch (err) {
+      console.error('[Friends] open conversation failed', err)
+      setToast({ message: 'Unable to open conversation', color: 'danger' })
+    } finally {
+      setOpeningChatId(null)
+    }
   }
 
   const handleRespond = (uid: string, response: FriendRequestResponse) => {
@@ -63,8 +84,10 @@ const Friends: React.FC = () => {
             loading={loading}
             onRemove={handleRemove}
             onRespond={handleRespond}
+            onOpenChat={handleOpenChat}
             removingId={removing ? removingId : undefined}
             respondingId={responding ? respondVars?.requesterId : undefined}
+            openingChatId={openingChatId ?? undefined}
           />
         ) : (
           <AddFriendsList

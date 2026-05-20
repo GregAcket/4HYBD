@@ -11,6 +11,7 @@ import RegisterPage from './pages/RegisterPage';
 import LoginPage from './pages/LoginPage';
 import Home from './pages/Home';
 import Messages from './pages/Messages';
+import ConversationPage from './pages/ConversationPage';
 import Discover from './pages/Discover';
 import Profile from './pages/Profile';
 import Friends from './pages/Friends';
@@ -66,6 +67,11 @@ const App: React.FC = () => {
                 <IonRouterOutlet>
                   <Route exact path="/tabs/home" component={Home} />
                   <Route exact path="/tabs/messages" component={Messages} />
+                  <Route
+                    exact
+                    path="/tabs/messages/:conversationId"
+                    component={ConversationPage}
+                  />
                   <Route exact path="/tabs/discover" component={Discover} />
                   <Route exact path="/tabs/profile" component={Profile} />
                   <Route exact path="/tabs">
