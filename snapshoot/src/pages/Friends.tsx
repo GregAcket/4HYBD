@@ -10,6 +10,7 @@ import useUserSearch, { type SearchField } from '@/hooks/friends/useUserSearch'
 import useAddFriend from '@/hooks/friends/useAddFriend'
 import useRemoveFriend from '@/hooks/friends/useRemoveFriend'
 import useRespondFriendRequest, { type FriendRequestResponse } from '@/hooks/friends/useRespondFriendRequest'
+import { directConversationLink } from '@/lib/constants/routes.constants'
 import './Friends.css'
 
 const Friends: React.FC = () => {
@@ -41,7 +42,7 @@ const Friends: React.FC = () => {
   }
 
   const handleOpenChat = (uid: string) => {
-    history.push(`/tabs/messages?with=${uid}`)
+    history.push(directConversationLink(uid))
   }
 
   const handleRespond = (uid: string, response: FriendRequestResponse) => {

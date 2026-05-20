@@ -18,12 +18,11 @@ import useConversationDeepLink from "@/hooks/messaging/useConversationDeepLink";
 import ConversationsList from "@/components/messaging/ConversationsList";
 import ConversationView from "@/components/messaging/ConversationView";
 import NewGroupModal from "@/components/messaging/NewGroupModal";
+import { MESSAGES_PATH } from "@/lib/constants/routes.constants";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 import "./Messages.css";
 
 type Tab = "all" | "groups";
-
-const MESSAGES_PATH = "/tabs/messages";
 
 const Messages: React.FC = () => {
   const history = useHistory();

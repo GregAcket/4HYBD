@@ -23,6 +23,9 @@ const useConversationDeepLink = ({
   const openDirect = useOpenDirectConversation()
   const handledRef = useRef<string | null>(null)
 
+  const conversationsRef = useRef(conversations)
+  conversationsRef.current = conversations
+
   useEffect(() => {
     if (isLoading) return
 
@@ -35,13 +38,13 @@ const useConversationDeepLink = ({
     let cancelled = false
     ;(async () => {
       try {
-        const conv = await openDirect(targetUid, conversations)
-        if (!cancelled) onOpen(conv)
+        const conv = await openDirect(targetUid, conversationsRef.current)
+        if (!cancelled) {
+          onOpen(conv)
+          history.replace(basePath)
+        }
       } catch (err) {
         console.error('[useConversationDeepLink] open failed', err)
-        handledRef.current = null
-      } finally {
-        if (!cancelled) history.replace(basePath)
       }
     })()
 
@@ -52,7 +55,6 @@ const useConversationDeepLink = ({
     location.search,
     paramName,
     isLoading,
-    conversations,
     openDirect,
     onOpen,
     history,

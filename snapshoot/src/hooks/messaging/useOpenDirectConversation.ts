@@ -48,7 +48,8 @@ const useOpenDirectConversation = () => {
       targetUid: string,
       conversations: EnrichedConversation[],
     ): Promise<EnrichedConversation> => {
-      const myUid = ApiService.getUserId()?.toLowerCase() ?? ''
+      const currentUid = ApiService.getUserId()
+      const myUid = currentUid?.toLowerCase() ?? ''
 
       const existing = findDirect(conversations, myUid, targetUid)
       if (existing) return existing
@@ -63,20 +64,30 @@ const useOpenDirectConversation = () => {
         }
       }
 
-      await queryClient.invalidateQueries({ queryKey: [CONVERSATIONS_QUERY_KEY] })
-
       const otherId = created.participantIds.find(
         (id) => id.toLowerCase() !== myUid,
       )
       const otherProfile = otherId ? await fetchProfile(otherId) : undefined
 
-      return {
+      const enriched: EnrichedConversation = {
         ...created,
         participants: otherProfile ? [otherProfile] : [],
         displayName: otherProfile?.pseudo ?? 'Conversation',
         avatarUrl: otherProfile?.avatarUrl ?? null,
         isGroup: false,
       }
+
+      //optimistically update the conversation list
+      queryClient.setQueryData<EnrichedConversation[]>(
+        [CONVERSATIONS_QUERY_KEY, currentUid],
+        (old) => {
+          if (!old) return [enriched]
+          if (old.some((c) => c.id === enriched.id)) return old
+          return [enriched, ...old]
+        },
+      )
+
+      return enriched
     },
     [connection, queryClient],
   )
