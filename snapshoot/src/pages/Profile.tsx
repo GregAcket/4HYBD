@@ -201,7 +201,7 @@ const Profile: React.FC = () => {
           <div className="profile-info">
             <p className="profile-display-pseudo">@{profile?.pseudo ?? "—"}</p>
             <p className="profile-bio">
-              {profile?.bio ?? "📦 Living life one snap at a time ✨"}
+              {profile?.bio ?? "Add a bio to tell people more about you!"}
             </p>
           </div>
         </div>
