@@ -46,12 +46,8 @@ const PreviewScreen: React.FC = () => {
   const handlePost = async () => {
     if (!capturedMedia || busy) return
 
-    const lat = coords?.lat ?? profile?.lat
+    const lat = coords?.lat ?? profile?.lat 
     const lng = coords?.lng ?? profile?.lng
-    if (lat == null || lng == null) {
-      setErrorMsg('La géolocalisation est nécessaire pour publier une story')
-      return
-    }
 
     try {
       setIsPosting(true)
@@ -63,8 +59,8 @@ const PreviewScreen: React.FC = () => {
           media_url: mediaUrl,
           media_type: mediaType,
           caption: caption || undefined,
-          lat,
-          lng,
+          lat : lat?? undefined ,
+          lng : lng?? undefined ,
           author_pseudo: profile?.pseudo ?? 'Unknown',
         },
         {

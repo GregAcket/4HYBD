@@ -22,7 +22,11 @@ class StoryService:
         self.repository = repository
 
     @staticmethod
-    def _reverse_geocode(lat: float, lng: float) -> Optional[str]:
+    def _reverse_geocode(
+        lat: Optional[float], lng: Optional[float]
+    ) -> Optional[str]:
+        if lat is None or lng is None:
+            return None
         try:
             result = _geolocator.reverse((lat, lng), language="en", exactly_one=True)
             if result is None:

@@ -30,7 +30,8 @@ class StoryRepository:
     def save(self, story: Story) -> None:
         pipe = self.r.pipeline()
         pipe.set(_story_key(story.id), json.dumps(story.to_dict()), ex=self.ttl)
-        pipe.geoadd(GEO_KEY, (story.lng, story.lat, story.id))
+        if story.lat is not None and story.lng is not None:
+            pipe.geoadd(GEO_KEY, (story.lng, story.lat, story.id))
         pipe.zadd(_user_timeline_key(story.author_id), {story.id: story.created_at})
         pipe.expire(_user_timeline_key(story.author_id), self.ttl)
         pipe.zadd(GLOBAL_TIMELINE_KEY, {story.id: story.created_at})

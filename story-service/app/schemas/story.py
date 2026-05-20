@@ -8,8 +8,8 @@ class StoryCreate(BaseModel):
     media_type: str = Field(pattern="^(image|video)$")
     caption: Optional[str] = None
     author_pseudo: Optional[str] = None
-    lat: float = Field(ge=-90, le=90)
-    lng: float = Field(ge=-180, le=180)
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lng: Optional[float] = Field(default=None, ge=-180, le=180)
 
 
 class StoryOut(BaseModel):
@@ -20,8 +20,8 @@ class StoryOut(BaseModel):
     media_url: str
     media_type: str
     caption: Optional[str]
-    lat: float
-    lng: float
+    lat: Optional[float] = None
+    lng: Optional[float] = None
     location: Optional[str] = None
     created_at: int
     expires_at: int

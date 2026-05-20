@@ -9,12 +9,12 @@ class Story:
     media_url: str
     media_type: str
     caption: Optional[str]
-    lat: float
-    lng: float
     created_at: int
     expires_at: int
     author_pseudo: Optional[str] = None
     location: Optional[str] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
 
     def to_dict(self) -> dict:
         return asdict(self)
