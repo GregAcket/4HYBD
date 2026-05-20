@@ -88,6 +88,11 @@ public class ConversationsController(
             // Notifie tous les participants (nouveaux inclus) pour rafraîchir la liste
             await chatHub.Clients.Group(groupName).SendAsync("ConversationUpdated", conversation);
 
+            // Notifie spécifiquement les nouveaux membres (foreground)
+            if (newConnections.Count > 0)
+                await chatHub.Clients.Clients(newConnections)
+                    .SendAsync("AddedToGroup", conversation);
+
             // Notification push pour les membres ajoutés
             var authToken = Request.Headers.Authorization.ToString();
             var tokens = await userTokenClient.GetTokensAsync(dto.ParticipantIds, authToken);

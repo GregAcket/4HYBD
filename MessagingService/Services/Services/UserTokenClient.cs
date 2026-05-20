@@ -39,4 +39,27 @@ public class UserTokenClient(HttpClient httpClient, ILogger<UserTokenClient> log
             return new Dictionary<Guid, string>();
         }
     }
+
+    public async Task<string?> GetPseudoAsync(Guid userId, string? authToken)
+    {
+        if (string.IsNullOrEmpty(authToken)) return null;
+
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/users/internal?ids={userId}");
+        request.Headers.Authorization = AuthenticationHeaderValue.Parse(authToken);
+
+        try
+        {
+            var response = await httpClient.SendAsync(request);
+            response.EnsureSuccessStatusCode();
+            var profiles = await response.Content.ReadFromJsonAsync<List<UserProfileDto>>();
+            return profiles?.FirstOrDefault()?.Pseudo;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "UserTokenClient : échec de la récupération du pseudo pour {UserId}", userId);
+            return null;
+        }
+    }
+
+    private sealed record UserProfileDto(string? Pseudo);
 }

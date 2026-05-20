@@ -34,11 +34,13 @@ public class ContactsController(
         var (success, error) = await contactService.AddAsync(CurrentUserUid, dto.ContactId);
         if (!success) return BadRequest(new { error });
 
+        var authToken = Request.Headers.Authorization.ToString();
+        var senderPseudo = await userTokenClient.GetPseudoAsync(CurrentUserUid, authToken);
+
         await hubContext.Clients
             .User(dto.ContactId.ToString())
-            .SendAsync("ReceiveContactRequest", new { senderId = CurrentUserUid });
+            .SendAsync("ReceiveContactRequest", new { senderId = CurrentUserUid, senderPseudo });
 
-        var authToken = Request.Headers.Authorization.ToString();
         var tokens = await userTokenClient.GetTokensAsync([dto.ContactId], authToken);
         if (tokens.TryGetValue(dto.ContactId, out var token))
             await fcmService.SendAsync([token], "Nouvelle demande d'ami",

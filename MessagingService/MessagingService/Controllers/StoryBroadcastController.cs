@@ -26,7 +26,7 @@ public class StoryBroadcastController(
         var signalRTasks = recipients.Select(id =>
             hubContext.Clients
                 .User(id.ToString())
-                .SendAsync("NewStoryPosted", new { authorId = dto.AuthorId }));
+                .SendAsync("NewStoryPosted", new { authorId = dto.AuthorId, authorPseudo = dto.AuthorPseudo }));
 
         await Task.WhenAll(signalRTasks);
 
@@ -46,4 +46,4 @@ public class StoryBroadcastController(
     }
 }
 
-public record StoryBroadcastDto(Guid AuthorId);
+public record StoryBroadcastDto(Guid AuthorId, string? AuthorPseudo);

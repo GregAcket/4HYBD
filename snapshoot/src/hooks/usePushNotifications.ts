@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useHistory } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { PushNotifications } from '@capacitor/push-notifications'
@@ -7,6 +8,7 @@ import { useSignalRConnection } from '@/hooks/messaging/SignalRProvider'
 import ApiService from '@/services/api/ApiService'
 import NotificationService from '@/services/notification/notificationService'
 import type { MessageDto } from '@/lib/types/messaging'
+import { type EnrichedConversation, CONVERSATIONS_QUERY_KEY } from '@/hooks/messaging/useConversations'
 
 let notifId = 1
 
@@ -26,6 +28,7 @@ const schedule = (title: string, body: string, extra: Record<string, string>, on
 const usePushNotifications = () => {
   const connection = useSignalRConnection()
   const history = useHistory()
+  const queryClient = useQueryClient()
 
   // Demande de permission Web Notifications (navigateur uniquement)
   useEffect(() => {
@@ -111,38 +114,55 @@ const usePushNotifications = () => {
 
     const onMessage = (msg: MessageDto) => {
       if (msg.senderId === currentUid) return
-      // Pas de notification si l'utilisateur est déjà sur la page Messages
       if (globalThis.location.pathname === '/tabs/messages') return
+
+      const conversations = queryClient.getQueryData<EnrichedConversation[]>(
+        [CONVERSATIONS_QUERY_KEY, currentUid]
+      )
+      const conv = conversations?.find((c) => c.id === msg.conversationId)
+      const sender = conv?.participants.find((p) => p.uid.toLowerCase() === msg.senderId.toLowerCase())
+      const senderName = sender?.pseudo ?? 'Quelqu\'un'
+
       let body = msg.content ?? ''
       if (msg.type === 'Image') body = '📷 Photo'
       else if (msg.type === 'Video') body = '🎥 Vidéo'
-      schedule('💬 Nouveau message', body, { type: 'message', conversationId: msg.conversationId }, () => history.push('/tabs/messages'))
+      schedule(`💬 ${senderName}`, body, { type: 'message', conversationId: msg.conversationId }, () => history.push('/tabs/messages'))
     }
 
-    const onContactRequest = () => {
-      schedule('👤 Demande d\'ami', 'Quelqu\'un veut vous ajouter', { type: 'friend_request' }, () => history.push('/tabs/profile'))
+    const onContactRequest = (payload: { senderId: string; senderPseudo?: string }) => {
+      const name = payload.senderPseudo ?? 'Quelqu\'un'
+      schedule('👤 Demande d\'ami', `${name} vous a envoyé une demande d'ami`, { type: 'friend_request' }, () => history.push('/tabs/friends'))
     }
 
-    const onStory = () => {
-      schedule('📸 Nouvelle story', 'Un ami a posté une story', { type: 'story' }, () => history.push('/tabs/home'))
+    const onStory = (payload: { authorId: string; authorPseudo?: string }) => {
+      const name = payload.authorPseudo ?? 'Un ami'
+      schedule('📸 Nouvelle story', `${name} a publié une nouvelle story`, { type: 'story' }, () => history.push('/tabs/home'))
     }
 
-    const onGroup = () => {
-      schedule('👥 Nouveau groupe', 'Vous avez été ajouté à un groupe', { type: 'message' }, () => history.push('/tabs/messages'))
+    const onGroup = (conv: { name: string | null }) => {
+      const label = conv.name ? `"${conv.name}"` : 'un groupe'
+      schedule('👥 Nouveau groupe', `Vous avez été ajouté à ${label}`, { type: 'group_added' }, () => history.push('/tabs/messages'))
+    }
+
+    const onAddedToGroup = (conv: { name: string | null }) => {
+      const label = conv.name ? `"${conv.name}"` : 'un groupe'
+      schedule('👥 Nouveau groupe', `Vous avez été ajouté à ${label}`, { type: 'group_added' }, () => history.push('/tabs/messages'))
     }
 
     connection.on('ReceiveMessage', onMessage)
     connection.on('ReceiveContactRequest', onContactRequest)
     connection.on('NewStoryPosted', onStory)
     connection.on('ConversationCreated', onGroup)
+    connection.on('AddedToGroup', onAddedToGroup)
 
     return () => {
       connection.off('ReceiveMessage', onMessage)
       connection.off('ReceiveContactRequest', onContactRequest)
       connection.off('NewStoryPosted', onStory)
       connection.off('ConversationCreated', onGroup)
+      connection.off('AddedToGroup', onAddedToGroup)
     }
-  }, [connection, history])
+  }, [connection, history, queryClient])
 }
 
 export default usePushNotifications
