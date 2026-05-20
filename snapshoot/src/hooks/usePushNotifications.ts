@@ -12,14 +12,27 @@ let notifId = 1
 
 const CHANNEL_ID = 'snapshoot'
 
-const schedule = (title: string, body: string, extra: Record<string, string>) =>
-  LocalNotifications.schedule({
-    notifications: [{ id: notifId++, title, body, channelId: CHANNEL_ID, extra }],
-  }).catch(console.error)
+const schedule = (title: string, body: string, extra: Record<string, string>, onClicked?: () => void) => {
+  if (Capacitor.isNativePlatform()) {
+    return LocalNotifications.schedule({
+      notifications: [{ id: notifId++, title, body, channelId: CHANNEL_ID, extra }],
+    }).catch(console.error)
+  }
+  if (!('Notification' in globalThis) || Notification.permission !== 'granted') return
+  const notif = new Notification(title, { body })
+  if (onClicked) notif.onclick = () => { globalThis.focus?.(); onClicked() }
+}
 
 const usePushNotifications = () => {
   const connection = useSignalRConnection()
   const history = useHistory()
+
+  // Demande de permission Web Notifications (navigateur uniquement)
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return
+    if ('Notification' in globalThis && Notification.permission === 'default')
+      Notification.requestPermission()
+  }, [])
 
   // Setup: channel + permissions + FCM token
   useEffect(() => {
@@ -92,7 +105,7 @@ const usePushNotifications = () => {
 
   // Notifications foreground via SignalR
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || !connection) return
+    if (!connection) return
 
     const currentUid = ApiService.getUserId()
 
@@ -103,19 +116,19 @@ const usePushNotifications = () => {
       let body = msg.content ?? ''
       if (msg.type === 'Image') body = '📷 Photo'
       else if (msg.type === 'Video') body = '🎥 Vidéo'
-      schedule('💬 Nouveau message', body, { type: 'message', conversationId: msg.conversationId })
+      schedule('💬 Nouveau message', body, { type: 'message', conversationId: msg.conversationId }, () => history.push('/tabs/messages'))
     }
 
     const onContactRequest = () => {
-      schedule('👤 Demande d\'ami', 'Quelqu\'un veut vous ajouter', { type: 'friend_request' })
+      schedule('👤 Demande d\'ami', 'Quelqu\'un veut vous ajouter', { type: 'friend_request' }, () => history.push('/tabs/profile'))
     }
 
     const onStory = () => {
-      schedule('📸 Nouvelle story', 'Un ami a posté une story', { type: 'story' })
+      schedule('📸 Nouvelle story', 'Un ami a posté une story', { type: 'story' }, () => history.push('/tabs/home'))
     }
 
     const onGroup = () => {
-      schedule('👥 Nouveau groupe', 'Vous avez été ajouté à un groupe', { type: 'message' })
+      schedule('👥 Nouveau groupe', 'Vous avez été ajouté à un groupe', { type: 'message' }, () => history.push('/tabs/messages'))
     }
 
     connection.on('ReceiveMessage', onMessage)
@@ -129,7 +142,7 @@ const usePushNotifications = () => {
       connection.off('NewStoryPosted', onStory)
       connection.off('ConversationCreated', onGroup)
     }
-  }, [connection])
+  }, [connection, history])
 }
 
 export default usePushNotifications
