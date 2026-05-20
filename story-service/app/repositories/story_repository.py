@@ -90,26 +90,6 @@ class StoryRepository:
         has_more = len(ids) > limit
         return stories[:limit], has_more
 
-    def list_by_author(self, skip: int, limit: int) -> Tuple[List[Story], bool]:
-        all_ids = self.r.zrevrange(GLOBAL_TIMELINE_KEY, 0, -1)
-        seen_authors: set = set()
-        author_stories: List[Story] = []
-        stale: List[str] = []
-        for sid in all_ids:
-            raw = self.r.get(_story_key(sid))
-            if raw is None:
-                stale.append(sid)
-                continue
-            story = Story.from_dict(json.loads(raw))
-            if story.author_id not in seen_authors:
-                seen_authors.add(story.author_id)
-                author_stories.append(story)
-        if stale:
-            self.r.zrem(GLOBAL_TIMELINE_KEY, *stale)
-        paginated = author_stories[skip: skip + limit + 1]
-        has_more = len(paginated) > limit
-        return paginated[:limit], has_more
-
     def list_by_user(self, user_id: str) -> List[Story]:
         ids = self.r.zrevrange(_user_timeline_key(user_id), 0, -1)
         stories: List[Story] = []
