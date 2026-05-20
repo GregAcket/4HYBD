@@ -40,6 +40,7 @@ const Profile: React.FC = () => {
     profile,
     loading,
     myStories,
+    totalViews,
     storiesLoading,
     friendsCount,
     pendingRequests,
@@ -224,7 +225,7 @@ const Profile: React.FC = () => {
       {/* ── Stats ── */}
       <div className="profile-stats">
         <div className="profile-stat-card">
-          <span className="profile-stat-value">{profile?.snapsCount ?? 0}</span>
+          <span className="profile-stat-value">{myStories?.length ?? 0}</span>
           <span className="profile-stat-label">Snaps</span>
         </div>
         <button
@@ -240,7 +241,7 @@ const Profile: React.FC = () => {
           )}
         </button>
         <div className="profile-stat-card">
-          <span className="profile-stat-value">{profile?.viewsCount ?? 0}</span>
+          <span className="profile-stat-value">{totalViews??0}</span>
           <span className="profile-stat-label">Views</span>
         </div>
       </div>

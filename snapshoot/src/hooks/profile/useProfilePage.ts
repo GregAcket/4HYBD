@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useHistory } from "react-router-dom";
 import { Camera, MediaTypeSelection } from "@capacitor/camera";
 import type { MediaResult } from "@capacitor/camera";
@@ -51,6 +51,10 @@ const useProfilePage = () => {
   const [updating, setUpdating] = useState(false);
   const [editForm, setEditForm] = useState<EditForm>({ pseudo: "", bio: "" });
   const [toast, setToast] = useState<Toast | null>(null);
+
+  const totalViews = useMemo(() => {
+    return myStories?.reduce((sum, s) => sum + s.view_count, 0) ?? 0;
+  }, [myStories]);
 
   const goToFriends = () => history.push("/friends");
 
@@ -232,6 +236,7 @@ const useProfilePage = () => {
     updating,
     toast,
     editForm,
+    totalViews,
     // ui state
     showEditModal,
     showAvatarActionSheet,
