@@ -29,6 +29,7 @@ import {
 import ApiService from '@/services/api/ApiService'
 import useMessages from '@/hooks/messaging/useMessages'
 import useChatMessages from '@/hooks/messaging/useChatMessages'
+import useContacts from '@/hooks/friends/useContacts'
 import { uploadMedia, markConversationAsRead } from '@/services/messaging/messagingService'
 import CameraCapture from '@/components/stories/CameraCapture'
 import GroupSettingsModal from '@/components/messaging/GroupSettingsModal'
@@ -56,6 +57,27 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   const queryClient = useQueryClient()
   const { data: messages = [], isLoading, addMessage } = useMessages(conversation.id)
   const { sendMessage } = useChatMessages(addMessage)
+  const { data: contacts = [], isLoading: contactsLoading } = useContacts()
+
+  const otherParticipant = conversation.isGroup
+    ? null
+    : conversation.participants.find(
+        (p) => p.uid.toLowerCase() !== currentUid?.toLowerCase(),
+      )
+
+  // Si une personne n'est plus dans les contacts, la conversation est bloquée
+  const isBlocked =
+    !conversation.isGroup &&
+    !contactsLoading &&
+    !!otherParticipant &&
+    !contacts.some(
+      (c) =>
+        c.status === 'Accepted' &&
+        ((c.userId.toLowerCase() === currentUid?.toLowerCase() &&
+          c.contactId.toLowerCase() === otherParticipant.uid.toLowerCase()) ||
+          (c.contactId.toLowerCase() === currentUid?.toLowerCase() &&
+            c.userId.toLowerCase() === otherParticipant.uid.toLowerCase())),
+    )
 
   useEffect(() => {
     markConversationAsRead(conversation.id).then(() => {
@@ -68,6 +90,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   }, [messages])
 
   const handleSend = () => {
+    if (isBlocked) return
     const trimmed = text.trim()
     if (!trimmed) return
     console.log('Sending message:', trimmed)
@@ -83,6 +106,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
   }
 
   const handleMediaBlob = async (blob: Blob, mimeType: string) => {
+    if (isBlocked) return
     const type = mimeType.startsWith('video/') ? 'Video' : 'Image'
     setUploading(true)
     setUploadError(false)
@@ -197,60 +221,71 @@ const ConversationView: React.FC<ConversationViewProps> = ({ conversation, onBac
       </IonContent>
 
       <IonFooter className="conv-view__footer">
-        {uploading && (
-          <div className="conv-view__upload-bar">
-            <IonSpinner name="dots" />
-            <span>Envoi en cours…</span>
+        {isBlocked ? (
+          <div className="conv-view__blocked">
+            <span>
+              Vous ne pouvez plus échanger de messages avec {conversation.displayName}, cette
+              personne ne fait plus partie de vos contacts.
+            </span>
           </div>
+        ) : (
+          <>
+            {uploading && (
+              <div className="conv-view__upload-bar">
+                <IonSpinner name="dots" />
+                <span>Envoi en cours…</span>
+              </div>
+            )}
+            {uploadError && (
+              <div className="conv-view__upload-bar conv-view__upload-bar--error">
+                <span>Échec de l'envoi. Réessayez.</span>
+              </div>
+            )}
+            <div className="conv-view__input-row">
+              <IonButton
+                fill="clear"
+                className="conv-view__attach-btn"
+                onClick={() => setShowAttach(true)}
+                disabled={uploading}
+              >
+                <IonIcon icon={attachOutline} />
+              </IonButton>
+
+              <IonInput
+                className="conv-view__input"
+                value={text}
+                placeholder="Message..."
+                onIonInput={(e) => setText(e.detail.value ?? '')}
+                onKeyDown={handleKeyDown}
+                disabled={uploading}
+              />
+
+              <IonButton
+                fill="clear"
+                className="conv-view__send-btn"
+                onClick={handleSend}
+                disabled={!text.trim() || uploading}
+              >
+                <IonIcon icon={sendOutline} />
+              </IonButton>
+            </div>
+
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={onFileChange}
+            />
+            <input
+              ref={videoInputRef}
+              type="file"
+              accept="video/*"
+              style={{ display: 'none' }}
+              onChange={onFileChange}
+            />
+          </>
         )}
-        {uploadError && (
-          <div className="conv-view__upload-bar conv-view__upload-bar--error">
-            <span>Échec de l'envoi. Réessayez.</span>
-          </div>
-        )}
-        <div className="conv-view__input-row">
-          <IonButton
-            fill="clear"
-            className="conv-view__attach-btn"
-            onClick={() => setShowAttach(true)}
-            disabled={uploading}
-          >
-            <IonIcon icon={attachOutline} />
-          </IonButton>
-
-          <IonInput
-            className="conv-view__input"
-            value={text}
-            placeholder="Message..."
-            onIonInput={(e) => setText(e.detail.value ?? '')}
-            onKeyDown={handleKeyDown}
-            disabled={uploading}
-          />
-
-          <IonButton
-            fill="clear"
-            className="conv-view__send-btn"
-            onClick={handleSend}
-            disabled={!text.trim() || uploading}
-          >
-            <IonIcon icon={sendOutline} />
-          </IonButton>
-        </div>
-
-        <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/*"
-          style={{ display: 'none' }}
-          onChange={onFileChange}
-        />
-        <input
-          ref={videoInputRef}
-          type="file"
-          accept="video/*"
-          style={{ display: 'none' }}
-          onChange={onFileChange}
-        />
       </IonFooter>
 
       <IonActionSheet
