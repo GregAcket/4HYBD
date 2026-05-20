@@ -1,5 +1,5 @@
 import json
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 import redis
 
@@ -74,21 +74,6 @@ class StoryRepository:
             self.r.zrem(GEO_KEY, *stale)
 
         return stories
-
-    def list_recent(self, skip: int, limit: int) -> Tuple[List[Story], bool]:
-        ids = self.r.zrevrange(GLOBAL_TIMELINE_KEY, skip, skip + limit)
-        stories: List[Story] = []
-        stale: List[str] = []
-        for sid in ids:
-            raw = self.r.get(_story_key(sid))
-            if raw is None:
-                stale.append(sid)
-            else:
-                stories.append(Story.from_dict(json.loads(raw)))
-        if stale:
-            self.r.zrem(GLOBAL_TIMELINE_KEY, *stale)
-        has_more = len(ids) > limit
-        return stories[:limit], has_more
 
     def list_by_user(self, user_id: str) -> List[Story]:
         ids = self.r.zrevrange(_user_timeline_key(user_id), 0, -1)
