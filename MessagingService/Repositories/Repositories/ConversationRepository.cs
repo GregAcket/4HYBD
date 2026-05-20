@@ -66,7 +66,8 @@ public class ConversationRepository(MessagingContext context) : IConversationRep
             Participants = allParticipants.Select(uid => new ConversationParticipant
             {
                 UserId = uid
-            }).ToList()
+            })
+            .ToList()
         };
 
         context.Conversations.Add(conversation);
