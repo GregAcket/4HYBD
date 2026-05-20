@@ -399,7 +399,7 @@ const Profile: React.FC = () => {
           onClick={() => history.push("/friends")}
         >
           <span className="profile-stat-value">{friendsCount}</span>
-          <span className="profile-stat-label">Amis</span>
+          <span className="profile-stat-label">Friends</span>
           {pendingRequests > 0 && (
             <span className="profile-stat-badge">
               {pendingRequests > 99 ? "99+" : pendingRequests}

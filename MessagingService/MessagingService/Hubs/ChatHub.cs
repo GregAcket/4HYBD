@@ -9,7 +9,9 @@ namespace MessagingService.Hubs;
 [Authorize]
 public class ChatHub(
     IMessageService messageService,
-    IConversationService conversationService) : Hub
+    IConversationService conversationService,
+    IFcmService fcmService,
+    IUserTokenClient userTokenClient) : Hub
 {
     // création d'un dictionnaire pour retrouver les connexions d'un utilisateur
     private static readonly ConcurrentDictionary<Guid, HashSet<string>> UserConnections = new();
@@ -79,11 +81,35 @@ public class ChatHub(
         {
             var message = await messageService.SendAsync(senderUid, dto);
             await Clients.Group(conversationId).SendAsync("ReceiveMessage", message);
+            await NotifyOfflineParticipantsAsync(convId, senderUid, conversationId, message);
         }
         catch (UnauthorizedAccessException)
         {
             throw new HubException("Not a participant of this conversation.");
         }
+    }
+
+    private async Task NotifyOfflineParticipantsAsync(Guid convId, Guid senderUid, string conversationId, MessageDto message)
+    {
+        var conversation = await conversationService.GetByIdAsync(convId, senderUid);
+        if (conversation is null) return;
+
+        var recipients = conversation.ParticipantIds
+            .Where(pid => pid != senderUid)
+            .ToList();
+
+        if (recipients.Count == 0) return;
+
+        var rawToken = Context.GetHttpContext()?.Request.Query["access_token"].ToString();
+        var authToken = string.IsNullOrEmpty(rawToken) ? null : $"Bearer {rawToken}";
+        var tokens = await userTokenClient.GetTokensAsync(recipients, authToken);
+        if (tokens.Count == 0) return;
+
+        var preview = message.Content ?? (message.Type == "Image" ? "📷 Image" : "📎 Fichier");
+        await fcmService.SendAsync(tokens.Values,
+            "Nouveau message",
+            preview,
+            new Dictionary<string, string> { ["type"] = "message", ["conversationId"] = conversationId });
     }
 
     public async Task JoinConversation(string conversationId)

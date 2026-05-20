@@ -65,7 +65,7 @@ def create_story(
     service: StoryService = Depends(get_story_service),
     auth_token: str | None = Depends(get_auth_token),
 ):
-    return _to_out(service.create(user_id, payload), 0, auth_token)
+    return _to_out(service.create(user_id, payload, auth_token), 0, auth_token)
 
 
 @router.get("/nearby", response_model=StoryList)

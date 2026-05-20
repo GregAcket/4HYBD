@@ -55,8 +55,11 @@ services:
       - "5003:8080"
     env_file:
       - .env
+    environment:
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase-credentials.json
     volumes:
       - snapshoot-storage:/storage
+      - ./firebase-credentials.json:/run/secrets/firebase-credentials.json:ro
     networks:
       - snapshoot
     depends_on:

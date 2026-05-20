@@ -13,7 +13,9 @@ namespace MessagingService.Controllers;
 [Route("api/[controller]")]
 public class ContactsController(
     IContactService contactService,
-    IHubContext<ChatHub> hubContext) : ControllerBase
+    IHubContext<ChatHub> hubContext,
+    IFcmService fcmService,
+    IUserTokenClient userTokenClient) : ControllerBase
 {
     private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
@@ -35,6 +37,13 @@ public class ContactsController(
         await hubContext.Clients
             .User(dto.ContactId.ToString())
             .SendAsync("ReceiveContactRequest", new { senderId = CurrentUserUid });
+
+        var authToken = Request.Headers.Authorization.ToString();
+        var tokens = await userTokenClient.GetTokensAsync([dto.ContactId], authToken);
+        if (tokens.TryGetValue(dto.ContactId, out var token))
+            await fcmService.SendAsync([token], "Nouvelle demande d'ami",
+                "Vous avez reçu une nouvelle demande d'ami.",
+                new Dictionary<string, string> { ["type"] = "friend_request" });
 
         return Created(string.Empty, null);
     }

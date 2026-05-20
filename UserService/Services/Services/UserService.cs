@@ -51,4 +51,10 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public async Task<bool> DeleteAsync(Guid uid)
         => await userRepository.DeleteAsync(uid);
+
+    public async Task<bool> UpdateDeviceTokenAsync(Guid uid, string token)
+        => await userRepository.UpdateDeviceTokenAsync(uid, token);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetDeviceTokensByUidsAsync(IEnumerable<Guid> uids)
+        => await userRepository.GetDeviceTokensByUidsAsync(uids);
 }

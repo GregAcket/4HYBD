@@ -12,4 +12,6 @@ public interface IUserRepository
     Task AddAsync(User user);
     Task<bool> UpdateAsync(Guid uid, UpdateUserDto dto);
     Task<bool> DeleteAsync(Guid uid);
+    Task<bool> UpdateDeviceTokenAsync(Guid uid, string token);
+    Task<IReadOnlyDictionary<Guid, string>> GetDeviceTokensByUidsAsync(IEnumerable<Guid> uids);
 }
