@@ -1,5 +1,5 @@
 import { IonButton, IonIcon } from '@ionic/react'
-import { searchOutline, notificationsOutline } from 'ionicons/icons'
+import { searchOutline } from 'ionicons/icons'
 import GeneralLayout from '../components/general-layout/GeneralLayout'
 import ContactStories from '../components/stories/ContactStories'
 import RecentStories from '../components/stories/RecentStories'
@@ -9,9 +9,6 @@ const HomeActions: React.FC = () => (
   <>
     <IonButton className="home-action-button" routerLink="/tabs/discover">
       <IonIcon icon={searchOutline} className="home-action-icon" />
-    </IonButton>
-    <IonButton className="home-action-button">
-      <IonIcon icon={notificationsOutline} className="home-action-icon" />
     </IonButton>
   </>
 )
