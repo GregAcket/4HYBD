@@ -1,6 +1,7 @@
 import axiosInstance from '@/services/api/axiosInstance'
 import ApiService from '@/services/api/ApiService'
 import useUserStore from '@/store/useUserStore'
+import queryClient from '@/lib/queryClient'
 import ErrorService from '@/services/error/ErrorService'
 import { LOGIN_SUCCESS_MESSAGE, REGISTER_SUCCESS_MESSAGE } from '@/lib/constants/success.constants'
 import type { Message } from '@/lib/types/text'
@@ -34,6 +35,7 @@ class AuthService {
       })
       if (res.status === 200) {
         await ApiService.store(res.data.accessToken)
+        queryClient.clear()
         useUserStore.getState().fetchProfile()
         return LOGIN_SUCCESS_MESSAGE
       }
@@ -47,6 +49,7 @@ class AuthService {
   public static logout(): void {
     ApiService.deleteToken()
     useUserStore.getState().clearProfile()
+    queryClient.clear()
   }
 }
 
