@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { IonButton, IonIcon, IonSpinner, IonText } from '@ionic/react'
 import {
   cameraReverseOutline,
@@ -7,15 +7,14 @@ import {
   videocamOutline,
   cameraOutline,
 } from 'ionicons/icons'
-import { Camera, MediaType } from '@capacitor/camera'
-import { Capacitor } from '@capacitor/core'
 import useStoryCreationStore, { type CapturedMedia } from '@/store/useStoryCreationStore'
+import useCameraStream from '@/hooks/camera/useCameraStream'
+import usePhotoCapture from '@/hooks/camera/usePhotoCapture'
+import useVideoRecorder from '@/hooks/camera/useVideoRecorder'
+import useGalleryPicker from '@/hooks/camera/useGalleryPicker'
 import './CameraCapture.css'
 
-type Facing = 'user' | 'environment'
 type Mode = 'photo' | 'video'
-
-const MAX_VIDEO_MS = 30_000
 
 interface CameraCaptureProps {
   onClose: () => void
@@ -24,180 +23,43 @@ interface CameraCaptureProps {
 
 const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => {
   const setMedia = useStoryCreationStore((s) => s.setMedia)
-  const dispatchMedia = (media: CapturedMedia) => {
+
+  const [mode, setMode] = useState<Mode>('photo')
+  const [error, setError] = useState<string | null>(null)
+
+  const dispatchMedia = useCallback((media: CapturedMedia) => {
     if (onCapture) {
       onCapture(media)
       onClose()
     } else {
       setMedia(media)
     }
-  }
+  }, [onCapture, onClose, setMedia])
 
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const recorderRef = useRef<MediaRecorder | null>(null)
-  const chunksRef = useRef<Blob[]>([])
-  const recordTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null)
-  const recordStartRef = useRef<number>(0)
-  const progressFrameRef = useRef<number | null>(null)
+  const camera = useCameraStream({ onError: setError })
+  const takePhoto = usePhotoCapture({
+    videoRef: camera.videoRef,
+    facing: camera.facing,
+    onCapture: dispatchMedia,
+  })
+  const recorder = useVideoRecorder({
+    streamRef: camera.streamRef,
+    onCapture: dispatchMedia,
+    onError: setError,
+  })
+  const gallery = useGalleryPicker({ onCapture: dispatchMedia })
 
-  const [facing, setFacing] = useState<Facing>('environment')
-  const [mode, setMode] = useState<Mode>('photo')
-  const [isReady, setIsReady] = useState(false)
-  const [isRecording, setIsRecording] = useState(false)
-  const [recordProgress, setRecordProgress] = useState(0)
-  const [error, setError] = useState<string | null>(null)
+  const { facing, isReady, flipCamera } = camera
+  const { isRecording, recordProgress, startRecording, stopRecording } = recorder
 
-  const stopStream = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop())
-    streamRef.current = null
-  }, [])
-
-  const startStream = useCallback(async (next: Facing) => {
-    stopStream()
-    setIsReady(false)
-    try {
-      if (Capacitor.isNativePlatform()) {
-        const { camera } = await Camera.checkPermissions()
-        if (camera !== 'granted') {
-          setError('Permission caméra refusée. Activez-la dans les paramètres de l\'application.')
-          return
-        }
-      }
-      let stream: MediaStream
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: next } },
-          audio: true,
-        })
-      } catch {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: next } },
-          audio: false,
-        })
-      }
-      streamRef.current = stream
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        await videoRef.current.play().catch(() => undefined)
-      }
-      setIsReady(true)
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Caméra inaccessible'
-      setError(msg)
-    }
-  }, [stopStream])
-
-  useEffect(() => {
-    startStream(facing)
-    return () => {
-      stopStream()
-      if (recordTimerRef.current) globalThis.clearTimeout(recordTimerRef.current)
-      if (progressFrameRef.current) cancelAnimationFrame(progressFrameRef.current)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const flipCamera = async () => {
+  const handleFlip = () => {
     if (isRecording) return
-    const next: Facing = facing === 'environment' ? 'user' : 'environment'
-    setFacing(next)
-    await startStream(next)
-  }
-
-  const takePhoto = async () => {
-    const video = videoRef.current
-    if (!video || !isReady) return
-    const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    if (facing === 'user') {
-      ctx.translate(canvas.width, 0)
-      ctx.scale(-1, 1)
-    }
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-    canvas.toBlob((blob) => {
-      if (!blob) return
-      const captured: CapturedMedia = {
-        webPath: URL.createObjectURL(blob),
-        blob,
-        mimeType: 'image/jpeg',
-      }
-      dispatchMedia(captured)
-    }, 'image/jpeg', 0.9)
-  }
-
-  const pickMime = (): string => {
-    const candidates = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
-    for (const c of candidates) {
-      if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(c)) return c
-    }
-    return ''
-  }
-
-  const startProgressTicker = () => {
-    const tick = () => {
-      const elapsed = Date.now() - recordStartRef.current
-      setRecordProgress(Math.min(1, elapsed / MAX_VIDEO_MS))
-      if (elapsed < MAX_VIDEO_MS) {
-        progressFrameRef.current = requestAnimationFrame(tick)
-      }
-    }
-    progressFrameRef.current = requestAnimationFrame(tick)
-  }
-
-  const startRecording = () => {
-    if (!streamRef.current || isRecording) return
-    const mimeType = pickMime()
-    try {
-      const recorder = mimeType
-        ? new MediaRecorder(streamRef.current, { mimeType })
-        : new MediaRecorder(streamRef.current)
-      chunksRef.current = []
-      recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
-      }
-      recorder.onstop = () => {
-        const type = recorder.mimeType || 'video/webm'
-        const blob = new Blob(chunksRef.current, { type })
-        const captured: CapturedMedia = {
-          webPath: URL.createObjectURL(blob),
-          blob,
-          mimeType: type,
-        }
-        dispatchMedia(captured)
-      }
-      recorder.start()
-      recorderRef.current = recorder
-      recordStartRef.current = Date.now()
-      setIsRecording(true)
-      startProgressTicker()
-      recordTimerRef.current = globalThis.setTimeout(() => stopRecording(), MAX_VIDEO_MS)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Enregistrement impossible')
-    }
-  }
-
-  const stopRecording = () => {
-    if (!recorderRef.current || !isRecording) return
-    if (recordTimerRef.current) {
-      globalThis.clearTimeout(recordTimerRef.current)
-      recordTimerRef.current = null
-    }
-    if (progressFrameRef.current) {
-      cancelAnimationFrame(progressFrameRef.current)
-      progressFrameRef.current = null
-    }
-    try { recorderRef.current.stop() } catch { /* ignore */ }
-    setIsRecording(false)
-    setRecordProgress(0)
+    void flipCamera()
   }
 
   const handleShutter = () => {
     if (mode === 'photo') {
-      takePhoto()
+      if (isReady) takePhoto()
     } else if (isRecording) {
       stopRecording()
     } else {
@@ -205,46 +67,21 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
     }
   }
 
-  const pickFromGallery = async () => {
+  const handleImport = () => {
     if (isRecording) return
-    try {
-      const { results } = await Camera.chooseFromGallery({ allowMultipleSelection: false })
-      const first = results[0]
-      if (!first?.webPath) return
-      const fallbackMime = first.type === MediaType.Video ? 'video/mp4' : 'image/jpeg'
-      const response = await fetch(first.webPath)
-      const blob = await response.blob()
-      dispatchMedia({ webPath: first.webPath, blob, mimeType: blob.type || fallbackMime })
-    } catch {
-      // user cancelled or error — silent
-    }
-  }
-
-  const pickVideoFromGallery = () => {
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = 'video/*'
-    input.onchange = () => {
-      const file = input.files?.[0]
-      if (!file) return
-      dispatchMedia({
-        webPath: URL.createObjectURL(file),
-        blob: file,
-        mimeType: file.type || 'video/mp4',
-      })
-    }
-    input.click()
+    if (mode === 'video') gallery.pickVideoFromGallery()
+    else void gallery.pickFromGallery()
   }
 
   const shutterInnerClass = `camera-capture__shutter-inner camera-capture__shutter-inner--${mode}${isRecording ? '-recording' : ''}`
-  let shutterAriaLabel = 'Enregistrer'
-  if (mode === 'photo') shutterAriaLabel = 'Prendre une photo'
-  else if (isRecording) shutterAriaLabel = 'Arrêter'
+  let shutterAriaLabel = 'Record'
+  if (mode === 'photo') shutterAriaLabel = 'Take a photo'
+  else if (isRecording) shutterAriaLabel = 'Stop'
 
   return (
     <div className="camera-capture">
       <video
-        ref={videoRef}
+        ref={camera.videoRef}
         className={`camera-capture__video ${facing === 'user' ? 'camera-capture__video--mirror' : ''}`}
         playsInline
         muted
@@ -261,24 +98,24 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
         <div className="camera-capture__error">
           <IonText color="light">
             <p>{error}</p>
-            <p className="camera-capture__error-hint">Vous pouvez tout de même importer depuis votre galerie.</p>
+            <p className="camera-capture__error-hint">You can still import from your gallery.</p>
           </IonText>
         </div>
       )}
 
 
       <div className="camera-capture__top">
-        <IonButton fill="clear" onClick={onClose} className="camera-capture__icon-btn" aria-label="Fermer">
-          <IonIcon icon={closeOutline} />
+        <IonButton fill="clear" onClick={onClose} className="camera-capture__icon-btn" aria-label="Close">
+          <IonIcon slot="icon-only" icon={closeOutline} />
         </IonButton>
         <IonButton
           fill="clear"
-          onClick={flipCamera}
+          onClick={handleFlip}
           className="camera-capture__icon-btn"
           disabled={isRecording || !isReady}
-          aria-label="Changer de caméra"
+          aria-label="Switch camera"
         >
-          <IonIcon icon={cameraReverseOutline} />
+          <IonIcon slot="icon-only" icon={cameraReverseOutline} />
         </IonButton>
       </div>
 
@@ -296,19 +133,19 @@ const CameraCapture: React.FC<CameraCaptureProps> = ({ onClose, onCapture }) => 
             className={`camera-capture__mode ${mode === 'video' ? 'camera-capture__mode--active' : ''}`}
             onClick={() => !isRecording && setMode('video')}
           >
-            Vidéo
+            Video
           </button>
         </div>
 
         <div className="camera-capture__controls">
           <IonButton
             fill="clear"
-            onClick={mode === 'video' ? pickVideoFromGallery : pickFromGallery}
+            onClick={handleImport}
             className="camera-capture__side-btn"
             disabled={isRecording}
-            aria-label="Importer depuis la galerie"
+            aria-label="Import from gallery"
           >
-            <IonIcon icon={imagesOutline} />
+            <IonIcon slot="icon-only" icon={imagesOutline} />
           </IonButton>
 
           <button
