@@ -65,14 +65,15 @@ class StoryService:
         except Exception:
             return set()
 
-    def _broadcast_new_story(self, author_id: str) -> None:
+    def _broadcast_new_story(self, author_id: str, auth_token: Optional[str] = None) -> None:
         url = f"{settings.messaging_service_url.rstrip('/')}/internal/stories/broadcast"
+        headers = {"Authorization": auth_token} if auth_token else {}
         try:
-            httpx.post(url, json={"authorId": author_id}, timeout=2)
+            httpx.post(url, json={"authorId": author_id}, headers=headers, timeout=2)
         except Exception:
             pass
 
-    def create(self, author_id: str, payload: StoryCreate) -> Story:
+    def create(self, author_id: str, payload: StoryCreate, auth_token: Optional[str] = None) -> Story:
         now = int(time.time())
         story = Story(
             id=str(uuid.uuid4()),
@@ -88,7 +89,7 @@ class StoryService:
             expires_at=now + settings.story_ttl_seconds,
         )
         self.repository.save(story)
-        self._broadcast_new_story(author_id)
+        self._broadcast_new_story(author_id, auth_token)
         return story
 
     def get(self, story_id: str) -> Story:

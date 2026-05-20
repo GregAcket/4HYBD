@@ -161,6 +161,12 @@ namespace MessagingService
             builder.Services.AddScoped<IContactService, Services.Services.ContactService>();
             builder.Services.AddScoped<IConversationService, Services.Services.ConversationService>();
             builder.Services.AddScoped<IMessageService, Services.Services.MessageService>();
+
+            var userServiceUrl = Environment.GetEnvironmentVariable("USER_SERVICE_URL")
+                ?? throw new InvalidOperationException("USER_SERVICE_URL environment variable is not set.");
+            builder.Services.AddHttpClient<IUserTokenClient, Services.Services.UserTokenClient>(c =>
+                c.BaseAddress = new Uri(userServiceUrl));
+            builder.Services.AddSingleton<IFcmService, Services.Services.FcmService>();
         }
     }
 

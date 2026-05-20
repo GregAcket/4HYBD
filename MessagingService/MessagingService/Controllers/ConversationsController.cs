@@ -13,7 +13,9 @@ namespace MessagingService.Controllers;
 public class ConversationsController(
     IConversationService conversationService,
     IMessageService messageService,
-    IHubContext<ChatHub> chatHub) : ControllerBase
+    IHubContext<ChatHub> chatHub,
+    IFcmService fcmService,
+    IUserTokenClient userTokenClient) : ControllerBase
 {
     private Guid CurrentUserUid => Guid.TryParse(User.FindFirst("sub")?.Value, out var uid) ? uid : Guid.Empty;
 
@@ -41,6 +43,22 @@ public class ConversationsController(
         if (participantConnections.Count > 0)
             await chatHub.Clients.Clients(participantConnections)
                 .SendAsync("ConversationCreated", conversation);
+
+        if (conversation.Name is not null)
+        {
+            var others = conversation.ParticipantIds.Where(p => p != CurrentUserUid).ToList();
+            var authToken = Request.Headers.Authorization.ToString();
+            var tokens = await userTokenClient.GetTokensAsync(others, authToken);
+            if (tokens.Count > 0)
+                await fcmService.SendAsync(tokens.Values,
+                    "Nouveau groupe",
+                    $"Vous avez été ajouté au groupe \"{conversation.Name}\".",
+                    new Dictionary<string, string>
+                    {
+                        ["type"] = "group_added",
+                        ["conversationId"] = conversation.Id.ToString()
+                    });
+        }
 
         return Created(string.Empty, conversation);
     }

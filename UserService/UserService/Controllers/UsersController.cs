@@ -109,6 +109,27 @@ public class UsersController(
     }
 
     /// <summary>
+    /// Register or update FCM device token for the current user
+    /// </summary>
+    [HttpPost("device-token")]
+    [ProducesResponseType(204)]
+    [ProducesResponseType(401)]
+    public async Task<IActionResult> RegisterDeviceToken([FromBody] DeviceTokenDto dto)
+    {
+        var uid = Guid.Parse(User.FindFirst("sub")!.Value);
+        await userService.UpdateDeviceTokenAsync(uid, dto.Token);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Get FCM device tokens for a list of user UIDs (internal use by MessagingService)
+    /// </summary>
+    [HttpGet("internal/device-tokens")]
+    [ProducesResponseType(typeof(Dictionary<Guid, string>), 200)]
+    public async Task<IActionResult> GetDeviceTokens([FromQuery] IEnumerable<Guid> ids)
+        => Ok(await userService.GetDeviceTokensByUidsAsync(ids));
+
+    /// <summary>
     /// Delete a user (own account only)
     /// </summary>
     [HttpDelete("{uid:guid}")]

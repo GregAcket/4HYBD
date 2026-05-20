@@ -1,12 +1,76 @@
-.messages__loading,
-.messages__empty {
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.messages__searchbar {
+  --background: rgba(255, 255, 255, 0.05);
+  --color: var(--color-foreground);
+  --placeholder-color: var(--color-muted-foreground);
+  --icon-color: var(--color-muted-foreground);
+  --clear-button-color: var(--color-muted-foreground);
+  --border-radius: 14px;
+  padding: 0;
+}
+
+.messages__tabs {
+  --background: transparent;
+  background: transparent;
+  justify-content: flex-start;
+  width: fit-content;
+  gap: 8px;
+}
+
+.messages__tabs ion-segment-button {
+  --background: rgba(255, 255, 255, 0.05);
+  --background-checked: var(--color-chart-4);
+  --color: var(--color-muted-foreground);
+  --color-checked: #ffffff;
+  --indicator-color: var(--color-chart-4);
+  --border-radius: 999px;
+  min-height: 36px;
+  flex: 0 0 auto;
+  text-transform: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 16px;
+}
+
+.messages__loading {
   display: flex;
   justify-content: center;
-  align-items: center;
   padding: 48px 16px;
+}
+
+.messages__empty {
+  text-align: center;
+  color: var(--color-muted-foreground);
+  font-size: 14px;
+  padding: 48px 16px;
+  margin: 0;
 }
 
 .messages__list {
   display: flex;
   flex-direction: column;
+  margin: 0 -16px;
+}
+
+.messages__action-btn {
+  --background: rgba(255, 255, 255, 0.1);
+  --background-hover: rgba(255, 255, 255, 0.15);
+  --color: #ffffff;
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  --box-shadow: none;
+}
+
+.messages__action-btn::part(native) {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
 }

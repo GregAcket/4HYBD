@@ -17,6 +17,7 @@ import Friends from './pages/Friends';
 import TabMenu from './components/tab-menu/TabMenu';
 import ProtectedRoute from './components/ProtectedRoute';
 import PermissionsSetup from './components/PermissionsSetup';
+import NotificationSetup from './components/NotificationSetup';
 import useAuthStore from '@/store/useAuthStore';
 import useContactEvents from '@/hooks/messaging/useContactEvents';
 import useConversationEvents from '@/hooks/messaging/useConversationEvents';
@@ -60,6 +61,7 @@ const App: React.FC = () => {
           <Route path="/tabs">
             <ProtectedRoute>
               <PermissionsSetup />
+              <NotificationSetup />
               <IonTabs>
                 <IonRouterOutlet>
                   <Route exact path="/tabs/home" component={Home} />

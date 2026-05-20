@@ -1,13 +1,11 @@
 import { addOutline, peopleOutline } from "ionicons/icons";
 import { useHistory } from "react-router-dom";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import {
-  IonContent,
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
   IonLabel,
-  IonToolbar,
   IonButton,
   IonIcon,
 } from "@ionic/react";
@@ -22,12 +20,12 @@ import { MESSAGES_PATH } from "@/lib/constants/routes.constants";
 import GeneralLayout from "../components/general-layout/GeneralLayout";
 import "./Messages.css";
 
-type Tab = "all" | "groups";
+type Tab = "friends" | "groups";
 
 const Messages: React.FC = () => {
   const history = useHistory();
 
-  const [tab, setTab] = useState<Tab>("all");
+  const [tab, setTab] = useState<Tab>("friends");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<EnrichedConversation | null>(null);
   const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
@@ -44,15 +42,15 @@ const Messages: React.FC = () => {
     onOpen: handleOpen,
     basePath: MESSAGES_PATH,
   });
+  const filtered = conversations.filter((c) => {
+    const matchesTab = (tab === "friends" && !c.isGroup) || (tab === "groups" && c.isGroup);
+    const matchesSearch = c.displayName
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    return matchesTab && matchesSearch;
+  });
 
-  const filtered = useMemo(() => {
-    const query = search.toLowerCase();
-    return conversations.filter((c) => {
-      const matchesTab = tab === "all" || (tab === "groups" && c.isGroup);
-      const matchesSearch = c.displayName.toLowerCase().includes(query);
-      return matchesTab && matchesSearch;
-    });
-  }, [conversations, tab, search]);
+
 
   if (selected) {
     return (
@@ -72,7 +70,7 @@ const Messages: React.FC = () => {
             fill="clear"
             size="default"
             onClick={() => setIsNewGroupOpen(true)}
-            className="home-action-button"
+            className="messages__action-btn"
           >
             <IonIcon
               icon={peopleOutline}
@@ -83,7 +81,7 @@ const Messages: React.FC = () => {
             fill="clear"
             size="default"
             onClick={() => history.push("/friends")}
-            className="home-action-button"
+            className="messages__action-btn"
           >
             <IonIcon
               icon={addOutline}
@@ -93,35 +91,38 @@ const Messages: React.FC = () => {
         </>
       }
     >
-      <IonToolbar>
+      <div className="messages">
         <IonSearchbar
+          className="messages__searchbar"
+          mode="ios"
           value={search}
           onIonInput={(e) => setSearch(e.detail.value ?? "")}
           placeholder="Search conversations..."
           debounce={200}
         />
-      </IonToolbar>
-      <IonToolbar>
+
         <IonSegment
+          className="messages__tabs"
+          mode="ios"
           value={tab}
           onIonChange={(e) => setTab(e.detail.value as Tab)}
         >
-          <IonSegmentButton value="all">
-            <IonLabel>All</IonLabel>
+          <IonSegmentButton value="friends">
+            <IonLabel>Friends</IonLabel>
           </IonSegmentButton>
           <IonSegmentButton value="groups">
             <IonLabel>Groups</IonLabel>
           </IonSegmentButton>
         </IonSegment>
-      </IonToolbar>
-      <IonContent>
+
         <ConversationsList
           conversations={filtered}
           isLoading={isLoading}
           isError={isError}
           onSelect={handleOpen}
         />
-      </IonContent>
+      </div>
+
       <NewGroupModal
         isOpen={isNewGroupOpen}
         onClose={() => setIsNewGroupOpen(false)}

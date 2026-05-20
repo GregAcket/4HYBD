@@ -149,3 +149,5 @@ vite.config.ts.timestamp-*
 # Ignore build output directories
 dist/
 android/
+# Firebase service account (clé privée)
+firebase-credentials.json

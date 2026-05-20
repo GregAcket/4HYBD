@@ -113,4 +113,18 @@ public class UserRepository(UserContext context) : IUserRepository
         await context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<bool> UpdateDeviceTokenAsync(Guid uid, string token)
+    {
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Uid == uid);
+        if (user is null) return false;
+        user.DeviceToken = token;
+        await context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetDeviceTokensByUidsAsync(IEnumerable<Guid> uids)
+        => await context.Users
+            .Where(u => uids.Contains(u.Uid) && u.DeviceToken != null)
+            .ToDictionaryAsync(u => u.Uid, u => u.DeviceToken!);
 }

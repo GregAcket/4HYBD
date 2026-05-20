@@ -10,4 +10,6 @@ public interface IUserService
     Task<(bool Success, string? Error)> CreateAsync(CreateUserDto createUserDto);
     Task<(bool Found, bool Success)> UpdateAsync(Guid uid, UpdateUserDto updateUserDto);
     Task<bool> DeleteAsync(Guid uid);
+    Task<bool> UpdateDeviceTokenAsync(Guid uid, string token);
+    Task<IReadOnlyDictionary<Guid, string>> GetDeviceTokensByUidsAsync(IEnumerable<Guid> uids);
 }

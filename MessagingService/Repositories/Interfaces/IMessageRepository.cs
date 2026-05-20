@@ -1,5 +1,4 @@
 using Models.DTOs;
-using Models.Entities;
 
 namespace Repositories.Interfaces;
 
